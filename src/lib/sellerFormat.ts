@@ -81,6 +81,11 @@ export function formatBytes(bytes: number): string {
   return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
 }
 
+/** Withdraw button: the amount the seller receives (after the 10% fee). */
+export function withdrawLabel(balance: string, asset: Asset): string {
+  return `Withdraw ${sellerShare(balance, PLATFORM_FEE_PERCENT)} ${asset} to your wallet`;
+}
+
 /** Plain-language currency names (see PRODUCT.md glossary). */
 export function assetLabel(asset: Asset): string {
   return asset === "USDC"

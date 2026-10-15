@@ -95,3 +95,14 @@ describe("plain labels", () => {
     expect(defaultAsset("testnet")).toBe("XLM");
   });
 });
+
+describe("withdrawLabel", () => {
+  it("names what the seller actually receives, after the fee", async () => {
+    const { withdrawLabel } = await import("../sellerFormat");
+    expect(withdrawLabel("10", "XLM")).toBe("Withdraw 9 XLM to your wallet");
+    expect(withdrawLabel("1", "USDC")).toBe("Withdraw 0.9 USDC to your wallet");
+    expect(withdrawLabel("0.0000001", "XLM")).toBe(
+      "Withdraw 0.0000001 XLM to your wallet",
+    );
+  });
+});

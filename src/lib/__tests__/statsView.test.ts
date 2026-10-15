@@ -19,8 +19,8 @@ describe("toStatCards", () => {
       { label: "Creators", value: "1,234" },
       { label: "Links", value: "56" },
       { label: "Sales", value: "7,890" },
-      { label: "Earned in USDC", value: "12.5" },
-      { label: "Earned in XLM", value: "1800000000.0000002" },
+      { label: "Paid by buyers in USDC", value: "12.5" },
+      { label: "Paid by buyers in XLM", value: "1800000000.0000002" },
     ]);
   });
 

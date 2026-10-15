@@ -13,7 +13,8 @@ export function toStatCards(s: PublicStats): StatCardData[] {
     { label: "Creators", value: count(s.sellers) },
     { label: "Links", value: count(s.links) },
     { label: "Sales", value: count(s.sales) },
-    { label: "Earned in USDC", value: s.volume.USDC },
-    { label: "Earned in XLM", value: s.volume.XLM },
+    // Gross volume (before Paylight's 10%), so it's what buyers paid.
+    { label: "Paid by buyers in USDC", value: s.volume.USDC },
+    { label: "Paid by buyers in XLM", value: s.volume.XLM },
   ];
 }

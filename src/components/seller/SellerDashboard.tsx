@@ -18,7 +18,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type Asset, type SellerLink } from "@/lib/linksApi";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
-import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
+import {
+  formatAccess,
+  formatWhen,
+  shortAddress,
+  withdrawLabel,
+} from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import {
   useDeleteLink,
@@ -152,7 +157,7 @@ export function SellerDashboard() {
                           <Loader2 className="size-4 animate-spin" />
                         )}
                         {hasFunds
-                          ? `${COPY.withdraw} ${amount} ${asset}`
+                          ? withdrawLabel(amount, asset)
                           : COPY.nothingToWithdraw}
                       </button>
                     </div>
