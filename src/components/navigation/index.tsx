@@ -12,6 +12,7 @@ import { ConnectButton } from "../auth/ConnectButton";
 import { useFreighterAccount } from "@/hooks/useFreighterAccount";
 
 const links = [
+  { to: "/sell", label: "Sell" },
   { to: "/agents", label: "Agents" },
   // { to: "/tools", label: "Tools" },
   // { to: "/ask", label: "Ask" },

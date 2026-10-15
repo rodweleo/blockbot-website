@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import {
+  ACCESS_PRESETS,
+  MAX_UPLOAD_BYTES,
+  formatAccess,
+  formatBytes,
+  feeAmount,
+  isValidPrice,
+  sellerShare,
+} from "../sellerFormat";
+
+describe("formatAccess", () => {
+  it("speaks in plain units", () => {
+    expect(formatAccess(3600)).toBe("1 hour");
+    expect(formatAccess(86_400)).toBe("1 day");
+    expect(formatAccess(7 * 86_400)).toBe("1 week");
+    expect(formatAccess(30 * 86_400)).toBe("30 days");
+    expect(formatAccess(2 * 3600)).toBe("2 hours");
+    expect(formatAccess(90)).toBe("90 seconds");
+    expect(formatAccess(30 * 60)).toBe("30 minutes");
+  });
+
+  it("offers the four presets the spec names", () => {
+    expect(ACCESS_PRESETS.map((p) => p.label)).toEqual([
+      "1 hour",
+      "1 day",
+      "1 week",
+      "30 days",
+    ]);
+  });
+});
+
+describe("sellerShare", () => {
+  it("subtracts the platform fee with 7-decimal precision", () => {
+    expect(sellerShare("2", 10)).toBe("1.8");
+    expect(sellerShare("0.1", 10)).toBe("0.09");
+    expect(sellerShare("0.0000009", 10)).toBe("0.0000009");
+    expect(sellerShare("1.2345678", 10)).toBe("1.1111111");
+  });
+
+  it("returns empty for invalid prices", () => {
+    expect(sellerShare("", 10)).toBe("");
+    expect(sellerShare("abc", 10)).toBe("");
+  });
+});
+
+describe("isValidPrice", () => {
+  it("accepts positive amounts with up to 7 decimals", () => {
+    expect(isValidPrice("0.5")).toBe(true);
+    expect(isValidPrice("10")).toBe(true);
+    expect(isValidPrice("0.0000001")).toBe(true);
+  });
+
+  it.each(["", "0", "-1", "1.12345678", "1e3", "abc", " 1"])(
+    "rejects %j",
+    (p) => {
+      expect(isValidPrice(p)).toBe(false);
+    },
+  );
+});
+
+describe("formatBytes", () => {
+  it("formats sizes and the upload limit", () => {
+    expect(formatBytes(512)).toBe("512 B");
+    expect(formatBytes(2048)).toBe("2 KB");
+    expect(formatBytes(MAX_UPLOAD_BYTES)).toBe("25 MB");
+  });
+});
+
+describe("feeAmount", () => {
+  it("is the price minus the seller's share", () => {
+    expect(feeAmount("2", 10)).toBe("0.2");
+    expect(feeAmount("0.0000009", 10)).toBe("0");
+    expect(feeAmount("1.2345678", 10)).toBe("0.1234567");
+    expect(feeAmount("x", 10)).toBe("");
+  });
+});

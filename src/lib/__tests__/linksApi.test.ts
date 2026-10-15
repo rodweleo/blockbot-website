@@ -3,14 +3,13 @@ import { ApiError, createLinksApi } from "../linksApi";
 
 function fakeFetch(status: number, body: unknown) {
   // Typed so tests can read mock.calls[n] as [url, init].
-  return vi.fn(
-    async (...args: [string, RequestInit?]) =>
-      void args ||
-      new Response(body === undefined ? null : JSON.stringify(body), {
-        status,
-        headers: { "Content-Type": "application/json" },
-      }),
-  );
+  return vi.fn(async (...args: [string, RequestInit?]) => {
+    void args;
+    return new Response(body === undefined ? null : JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
 }
 
 describe("createLinksApi", () => {
