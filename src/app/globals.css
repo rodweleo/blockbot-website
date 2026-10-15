@@ -195,6 +195,24 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Shop menu: grows from the button it hangs off. */
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.menu-pop {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Press feedback for buttons. */
   .press {
@@ -212,6 +230,10 @@
   .hero-reveal.hero-sale {
     animation-name: hero-sale;
   }
+
+  .menu-pop[data-state="open"] {
+    animation: menu-pop 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
 }
 
 /* Gentler, not zero: movement goes, fades and loading spinners stay (a frozen
@@ -221,5 +243,9 @@
   .hero-reveal,
   .hero-reveal.hero-sale {
     animation: hero-fade 200ms ease-out both;
+  }
+
+  .menu-pop[data-state="open"] {
+    animation: fade-in 150ms ease-out;
   }
 }

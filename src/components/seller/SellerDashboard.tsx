@@ -31,7 +31,6 @@ import {
   useSellerLinks,
   useWithdraw,
 } from "./useSeller";
-import { DisplayNameField } from "./DisplayNameField";
 import { UsdcSetup } from "./UsdcSetup";
 
 const COPY = SELLER_COPY.dashboard;
@@ -226,10 +225,6 @@ export function SellerDashboard() {
             </a>
           )}
         </section>
-      </div>
-
-      <div className={cn(card, "p-5 sm:p-6")}>
-        <DisplayNameField className="max-w-xl" />
       </div>
 
       <Tabs value={tab} onValueChange={selectTab} className="gap-4">

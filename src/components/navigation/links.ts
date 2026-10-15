@@ -11,11 +11,18 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/developers", label: "Developers" },
 ];
 
+/** Inside the shop menu (the button next to "Start selling"). */
+export const ACCOUNT_LINKS: NavLink[] = [
+  { href: "/shop", label: "My shop" },
+  { href: "/dashboard", label: "Dashboard" },
+];
+
 export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
   {
     title: "Paylight",
     links: [
       { href: "/sell", label: "Start selling" },
+      { href: "/shop", label: "My shop" },
       { href: "/dashboard", label: "Dashboard" },
       { href: "/#how-it-works", label: "How it works" },
     ],

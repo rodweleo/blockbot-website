@@ -106,3 +106,25 @@ describe("withdrawLabel", () => {
     );
   });
 });
+
+describe("shop labels", () => {
+  it("uses the shop name, or a friendly fallback", async () => {
+    const { shopLabel } = await import("../sellerFormat");
+    expect(shopLabel("Amina's Kitchen")).toBe("Amina's Kitchen");
+    expect(shopLabel(null)).toBe("Your shop");
+    expect(shopLabel(undefined)).toBe("Your shop");
+    expect(shopLabel("  ")).toBe("Your shop");
+  });
+
+  it("sums up what you can withdraw, after the fee", async () => {
+    const { withdrawSummary } = await import("../sellerFormat");
+    expect(withdrawSummary({ XLM: "1", USDC: "0" })).toBe("0.9 XLM");
+    expect(withdrawSummary({ XLM: "1", USDC: "2" })).toBe(
+      "1.8 USDC and 0.9 XLM",
+    );
+    expect(withdrawSummary({ XLM: "0", USDC: "0" })).toBe(
+      "Nothing to withdraw yet",
+    );
+    expect(withdrawSummary(null)).toBeNull();
+  });
+});

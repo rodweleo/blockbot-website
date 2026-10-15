@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { FOOTER_GROUPS, NAV_LINKS } from "@/components/navigation/links";
+import {
+  ACCOUNT_LINKS,
+  FOOTER_GROUPS,
+  NAV_LINKS,
+} from "@/components/navigation/links";
 
 describe("navigation", () => {
   it("leads with creators", () => {
@@ -15,7 +19,12 @@ describe("navigation", () => {
       "Developers",
     ]);
     const hrefs = (i: number) => FOOTER_GROUPS[i].links.map((l) => l.href);
-    expect(hrefs(0)).toEqual(["/sell", "/dashboard", "/#how-it-works"]);
+    expect(hrefs(0)).toEqual([
+      "/sell",
+      "/shop",
+      "/dashboard",
+      "/#how-it-works",
+    ]);
     expect(hrefs(1)).toEqual([
       "/developers",
       "/agents",
@@ -23,5 +32,12 @@ describe("navigation", () => {
       "https://github.com/rodweleo/blockbot",
     ]);
     expect(FOOTER_GROUPS[1].links.at(-1)?.external).toBe(true);
+  });
+
+  it("gives the shop menu its own links", () => {
+    expect(ACCOUNT_LINKS).toEqual([
+      { href: "/shop", label: "My shop" },
+      { href: "/dashboard", label: "Dashboard" },
+    ]);
   });
 });

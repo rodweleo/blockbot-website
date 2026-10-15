@@ -54,6 +54,12 @@ describe("seller page copy", () => {
     );
   });
 
+  it("gives the shop page its plain-language copy", () => {
+    expect(SELLER_COPY.shop.title).toBe("My shop");
+    expect(SELLER_COPY.shop.signedOut).toBe("Sign in to see your shop");
+    expect(SELLER_COPY.shop.disconnect).toBe("Disconnect");
+  });
+
   it("never calls earnings a contract", () => {
     const all = JSON.stringify(SELLER_COPY);
     expect(all).not.toMatch(/payment contract/i);

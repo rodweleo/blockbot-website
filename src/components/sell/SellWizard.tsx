@@ -33,7 +33,7 @@ import {
 } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { useCreateLink, useSellerAccount } from "@/components/seller/useSeller";
-import { DisplayNameField } from "@/components/seller/DisplayNameField";
+import { SellingAs } from "@/components/seller/SellingAs";
 import { UsdcSetup } from "@/components/seller/UsdcSetup";
 import { LinkReady } from "./LinkReady";
 
@@ -475,9 +475,7 @@ export function SellWizard() {
       </div>
 
       <aside className="space-y-4">
-        <div className={cn(card, "p-5")}>
-          <DisplayNameField />
-        </div>
+        <SellingAs className={cn(card, "p-5")} />
         <div className={cn(card, "p-5")}>
           <h3 className="mb-3 font-bold">{COPY.howTitle}</h3>
           <ol className="list-decimal space-y-3 pl-4 text-muted-foreground">

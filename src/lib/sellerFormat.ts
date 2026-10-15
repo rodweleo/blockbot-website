@@ -86,6 +86,22 @@ export function withdrawLabel(balance: string, asset: Asset): string {
   return `Withdraw ${sellerShare(balance, PLATFORM_FEE_PERCENT)} ${asset} to your wallet`;
 }
 
+/** The shop's name for menus and headings. */
+export function shopLabel(displayName: string | null | undefined): string {
+  return displayName?.trim() || "Your shop";
+}
+
+/** What the seller would receive now, after the fee; null while unknown. */
+export function withdrawSummary(
+  available: Record<Asset, string> | null | undefined,
+): string | null {
+  if (!available) return null;
+  const parts = (["USDC", "XLM"] as Asset[])
+    .filter((a) => available[a] && available[a] !== "0")
+    .map((a) => `${sellerShare(available[a], PLATFORM_FEE_PERCENT)} ${a}`);
+  return parts.length ? parts.join(" and ") : "Nothing to withdraw yet";
+}
+
 /** Plain-language currency names (see PRODUCT.md glossary). */
 export function assetLabel(asset: Asset): string {
   return asset === "USDC"

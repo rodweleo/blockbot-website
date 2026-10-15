@@ -35,6 +35,20 @@ describe("reduced motion", () => {
   });
 });
 
+describe("shop menu", () => {
+  it("grows from its button, and only fades with reduced motion", () => {
+    const source = css();
+    expect(source).toMatch(
+      /\.menu-pop[^{]*\{[^}]*transform-origin:\s*var\(--radix-dropdown-menu-content-transform-origin\)/,
+    );
+    const pop =
+      source.match(/@keyframes menu-pop\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(pop).toMatch(/scale\(0\.97\)/);
+    expect(pop).not.toMatch(/scale\(0\)/);
+    expect(reduceBlock(source)).toMatch(/\.menu-pop[^{]*\{[^}]*fade-in/);
+  });
+});
+
 describe("transitions", () => {
   const files = [
     "src/components/ui/button.tsx",

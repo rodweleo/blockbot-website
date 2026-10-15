@@ -77,6 +77,38 @@ export const SELLER_COPY = {
     save: "Save name",
     saved: "Saved",
   },
+  shop: {
+    title: "My shop",
+    lead: "How buyers see you, where your money goes, and everything you sell.",
+    menuLabel: "Open your shop menu",
+    signedOut: "Sign in to see your shop",
+    signIn: "Sign in",
+    wallet: "Your wallet",
+    copyAddress: "Copy wallet address",
+    copied: "Copied",
+    readyToWithdraw: "Ready to withdraw",
+    disconnect: "Disconnect",
+    nameTitle: "How buyers see you",
+    nameBody:
+      'Your shop name appears on every link you share, as "Sold by" and the name.',
+    walletTitle: "Where your money goes",
+    walletBody:
+      "Withdrawals are sent to this wallet, and it's how you sign in. To use a different wallet, disconnect and connect the other one.",
+    viewOnStellar: "View on Stellar",
+    usdcTitle: "Getting paid in USDC",
+    linksTitle: "What you sell",
+    linksEmpty: "Nothing for sale yet. Your first link takes a minute.",
+    firstLink: "Create your first link",
+    manageLinks: "Manage links and sales in your dashboard",
+    newLink: "New link",
+    leaveTitle: "Leave",
+    leaveBody:
+      "Disconnecting signs you out and forgets your wallet on this browser. Your links keep working and your earnings stay safe.",
+    sellingAs: "Selling as",
+    unnamed: "Your shop has no name yet.",
+    change: "Change",
+    addName: "Add a name",
+  },
   gate: {
     loading: "Checking your wallet…",
     slowWallet:
