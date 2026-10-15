@@ -3,7 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { useFreighterAccount } from "@/hooks/useFreighterAccount";
-import { setAllowed } from "@stellar/freighter-api";
+import { useWallet } from "@/contexts/WalletContext";
+import { FREIGHTER_INSTALL_URL } from "@/lib/stellarWallet";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,7 @@ import { LogOut, Copy, Check } from "lucide-react";
 
 export const ConnectButton = () => {
   const { isLoading, data } = useFreighterAccount();
+  const wallet = useWallet();
   const mounted = useIsMounted();
   const [copied, setCopied] = useState(false);
 
@@ -28,9 +30,9 @@ export const ConnectButton = () => {
   };
 
   const handleDisconnect = () => {
-    // Freighter doesn't have a programmatic disconnect —
-    // best UX is to reload which clears the session state
-    window.location.reload();
+    // Freighter has no programmatic disconnect: forget the account and the
+    // seller session on this site.
+    wallet.disconnect();
   };
 
   return (
@@ -109,9 +111,19 @@ export const ConnectButton = () => {
             </div>
           </DialogContent>
         </Dialog>
+      ) : mounted && wallet.status === "no-freighter" ? (
+        <Button size="lg" variant="outline" asChild>
+          <a href={FREIGHTER_INSTALL_URL} target="_blank" rel="noreferrer">
+            Install Freighter
+          </a>
+        </Button>
       ) : (
-        <Button size="lg" onClick={setAllowed}>
-          Connect Wallet
+        <Button
+          size="lg"
+          onClick={() => void wallet.connect()}
+          disabled={wallet.connecting}
+        >
+          {wallet.connecting ? "Connecting…" : "Connect Wallet"}
         </Button>
       )}
     </div>

@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { isConnected, getAddress, getNetwork } from "@stellar/freighter-api";
 import { Horizon } from "@stellar/stellar-sdk";
 import { useQuery } from "@tanstack/react-query";
 
-let address: string;
-
-let addressLookup = (async () => {
-  if (await isConnected()) return getAddress();
-})();
+/** Freighter's current account, read fresh each time the query runs. */
+async function lookupAddress() {
+  const installed = await isConnected();
+  if (!installed.isConnected) return undefined;
+  return getAddress();
+}
 
 // returning the same object identity every time avoids unnecessary re-renders
 const addressObject = {
@@ -37,7 +37,12 @@ const getAccountBalances = async (address: string) => {
   const account = await server.loadAccount(address);
 
   const balances = account.balances.map((balance) => ({
-    asset: balance.asset_type === "native" ? "XLM" : balance.asset_code,
+    asset:
+      balance.asset_type === "native"
+        ? "XLM"
+        : "asset_code" in balance
+          ? balance.asset_code
+          : "LP",
     amount: balance.balance,
   }));
 
@@ -55,20 +60,29 @@ const getAccountBalances = async (address: string) => {
  *
  * Before the address is fetched, returns null.
  *
- * Caches the result so that the Freighter lookup only happens once, no matter
- * how many times this hook is called.
- *
- * NOTE: This does not update the return value if the user changes their
- * Freighter settings; they will need to refresh the page.
+ * Only reports an account after the visitor connected it on this site
+ * (WalletContext remembers it); connect/disconnect invalidate this query.
  */
+
+function connectedOnThisSite(): boolean {
+  try {
+    return !!localStorage.getItem("blockbot:wallet");
+  } catch {
+    return false;
+  }
+}
 
 export function useFreighterAccount() {
   return useQuery({
     queryKey: ["freighter-account-details"],
+    retry: false,
     queryFn: async () => {
+      if (!connectedOnThisSite()) {
+        throw new Error("Wallet not connected");
+      }
       const isUserConnected = await isConnected();
-      const addressDtls = await addressLookup;
-      if (!addressDtls) {
+      const addressDtls = await lookupAddress();
+      if (!addressDtls || !addressDtls.address) {
         throw new Error("Account details cannot be found");
       }
 
