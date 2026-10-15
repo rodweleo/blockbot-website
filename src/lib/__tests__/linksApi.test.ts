@@ -93,6 +93,35 @@ describe("createLinksApi", () => {
     expect(new Headers(init?.headers).get("Content-Type")).toBeNull();
   });
 
+  it("updates the display name with PATCH /api/me", async () => {
+    const fetchImpl = fakeFetch(200, { displayName: "Amina" });
+    const api = createLinksApi("https://api.test", () => "t", fetchImpl);
+    await expect(api.updateMe({ displayName: "Amina" })).resolves.toEqual({
+      displayName: "Amina",
+    });
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("https://api.test/api/me");
+    expect(init?.method).toBe("PATCH");
+    expect(JSON.parse(String(init?.body))).toEqual({ displayName: "Amina" });
+  });
+
+  it("reads public stats without sending the session", async () => {
+    const stats = {
+      sellers: 1,
+      links: 2,
+      sales: 3,
+      volume: { XLM: "1", USDC: "0" },
+      network: "testnet",
+      asOf: "2026-10-15T10:00:00.000Z",
+    };
+    const fetchImpl = fakeFetch(200, stats);
+    const api = createLinksApi("https://api.test", () => "tok", fetchImpl);
+    await expect(api.stats()).resolves.toEqual(stats);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("https://api.test/api/stats");
+    expect(new Headers(init?.headers).get("Authorization")).toBeNull();
+  });
+
   it("deletes and withdraws", async () => {
     const del = fakeFetch(204, undefined);
     await createLinksApi("https://api.test", () => "t", del).deleteLink("abc");

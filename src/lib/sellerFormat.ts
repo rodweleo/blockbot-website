@@ -1,5 +1,8 @@
 // Plain-language formatting for the seller pages.
 
+import type { Asset } from "./linksApi";
+import type { StellarNetwork } from "./stellarWallet";
+
 export const PLATFORM_FEE_PERCENT = 10;
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
@@ -49,10 +52,7 @@ function toStroops(amount: string): bigint | null {
 
 function fromStroops(stroops: bigint): string {
   const w = stroops / STROOPS;
-  const f = (stroops % STROOPS)
-    .toString()
-    .padStart(7, "0")
-    .replace(/0+$/, "");
+  const f = (stroops % STROOPS).toString().padStart(7, "0").replace(/0+$/, "");
   return f ? `${w}.${f}` : `${w}`;
 }
 
@@ -79,6 +79,25 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} MB`;
+}
+
+/** Plain-language currency names (see PRODUCT.md glossary). */
+export function assetLabel(asset: Asset): string {
+  return asset === "USDC"
+    ? "USDC (digital dollars)"
+    : "XLM (Stellar's own currency)";
+}
+
+/** "GDWCCK…JNZQ" style: first and last four characters. */
+export function shortAddress(address: string): string {
+  return address.length > 10
+    ? `${address.slice(0, 4)}…${address.slice(-4)}`
+    : address;
+}
+
+/** Creators think in dollars; test mode defaults to XLM (easy test funds). */
+export function defaultAsset(network: StellarNetwork): Asset {
+  return network === "mainnet" ? "USDC" : "XLM";
 }
 
 export function formatWhen(iso: string): string {

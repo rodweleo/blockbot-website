@@ -75,3 +75,23 @@ describe("feeAmount", () => {
     expect(feeAmount("x", 10)).toBe("");
   });
 });
+
+describe("plain labels", () => {
+  it("explains each currency", async () => {
+    const { assetLabel } = await import("../sellerFormat");
+    expect(assetLabel("USDC")).toBe("USDC (digital dollars)");
+    expect(assetLabel("XLM")).toBe("XLM (Stellar's own currency)");
+  });
+
+  it("shortens wallet addresses", async () => {
+    const { shortAddress } = await import("../sellerFormat");
+    expect(shortAddress("GDWCCKCMXXXXJNZQ")).toBe("GDWC…JNZQ");
+    expect(shortAddress("GAB")).toBe("GAB");
+  });
+
+  it("defaults to digital dollars on mainnet and XLM in test mode", async () => {
+    const { defaultAsset } = await import("../sellerFormat");
+    expect(defaultAsset("mainnet")).toBe("USDC");
+    expect(defaultAsset("testnet")).toBe("XLM");
+  });
+});

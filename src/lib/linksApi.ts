@@ -30,6 +30,24 @@ export interface SellerPayment {
   createdAt: string;
 }
 
+export interface SellerMe {
+  address: string;
+  splitContract: string;
+  network: string;
+  /** Shown to buyers as "Sold by …"; null when not set. */
+  displayName: string | null;
+}
+
+/** Public totals from GET /api/stats (no per-seller data). */
+export interface PublicStats {
+  sellers: number;
+  links: number;
+  sales: number;
+  volume: Record<Asset, string>;
+  network: string;
+  asOf: string;
+}
+
 export interface SellerWithdrawal {
   txHash: string;
   asset: Asset;
@@ -90,10 +108,16 @@ export function createLinksApi(
 
   async function call<T>(
     path: string,
-    init: { method?: string; json?: unknown; form?: FormData } = {},
+    init: {
+      method?: string;
+      json?: unknown;
+      form?: FormData;
+      /** false: a public route, never send the session. */
+      auth?: boolean;
+    } = {},
   ): Promise<T> {
     const headers = new Headers();
-    const token = getToken();
+    const token = init.auth === false ? null : getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     let body: BodyInit | undefined;
     if (init.form) body = init.form;
@@ -111,7 +135,7 @@ export function createLinksApi(
       });
     } catch {
       throw new ApiError(
-        "Couldn't reach blockbot. Check your connection and try again.",
+        "Couldn't reach Paylight. Check your connection and try again.",
         0,
       );
     }
@@ -138,10 +162,13 @@ export function createLinksApi(
         "/api/auth/verify",
         { json: { address, signature } },
       ),
-    me: () =>
-      call<{ address: string; splitContract: string; network: string }>(
-        "/api/me",
-      ),
+    me: () => call<SellerMe>("/api/me"),
+    updateMe: (input: { displayName: string | null }) =>
+      call<{ displayName: string | null }>("/api/me", {
+        method: "PATCH",
+        json: input,
+      }),
+    stats: () => call<PublicStats>("/api/stats", { auth: false }),
     listLinks: () =>
       call<{ links: SellerLink[] }>("/api/links").then((r) => r.links),
     createLink(input: CreateLinkInput) {
