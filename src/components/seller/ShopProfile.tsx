@@ -70,7 +70,7 @@ export function ShopProfile() {
               {COPY.linksTitle}
             </h2>
             <Link
-              href="/sell"
+              href="/app/new"
               className="press inline-flex items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90"
             >
               <Plus className="size-4" /> {COPY.newLink}
@@ -106,7 +106,7 @@ export function ShopProfile() {
                 })}
               </ul>
               <Link
-                href="/dashboard?tab=links"
+                href="/app/links"
                 className="mt-4 inline-block font-semibold underline"
               >
                 {COPY.manageLinks}
@@ -115,7 +115,7 @@ export function ShopProfile() {
           ) : links.isPending ? null : (
             <p className="mt-4 text-muted-foreground">
               {COPY.linksEmpty}{" "}
-              <Link href="/sell" className="font-semibold underline">
+              <Link href="/app/new" className="font-semibold underline">
                 {COPY.firstLink}
               </Link>
             </p>

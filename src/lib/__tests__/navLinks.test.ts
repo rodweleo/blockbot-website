@@ -20,9 +20,9 @@ describe("navigation", () => {
     ]);
     const hrefs = (i: number) => FOOTER_GROUPS[i].links.map((l) => l.href);
     expect(hrefs(0)).toEqual([
-      "/sell",
-      "/shop",
-      "/dashboard",
+      "/app/new",
+      "/app/shop",
+      "/app",
       "/#how-it-works",
     ]);
     expect(hrefs(1)).toEqual([
@@ -36,8 +36,8 @@ describe("navigation", () => {
 
   it("gives the shop menu its own links", () => {
     expect(ACCOUNT_LINKS).toEqual([
-      { href: "/shop", label: "My shop" },
-      { href: "/dashboard", label: "Dashboard" },
+      { href: "/app", label: "Dashboard" },
+      { href: "/app/shop", label: "My shop" },
     ]);
   });
 });

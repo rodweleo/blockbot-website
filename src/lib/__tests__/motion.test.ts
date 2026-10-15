@@ -65,6 +65,21 @@ describe("withdraw sheet", () => {
   });
 });
 
+describe("phone menu drawer", () => {
+  it("slides in from its edge on the drawer curve, and fades with reduced motion", () => {
+    const source = css();
+    const slide =
+      source.match(/@keyframes drawer-in-left\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(slide).toMatch(/translate:\s*-100% 0/);
+    expect(source).toMatch(
+      /\[data-slot="sheet-content"\]\[data-side="left"\]\[data-state="open"\]\s*\{\s*animation:\s*drawer-in-left 300ms cubic-bezier\(0\.32, 0\.72, 0, 1\)/,
+    );
+    expect(reduceBlock(source)).toMatch(
+      /\[data-slot="sheet-content"\][^{]*\{[^}]*fade-in/,
+    );
+  });
+});
+
 describe("transitions", () => {
   const files = [
     "src/components/ui/button.tsx",

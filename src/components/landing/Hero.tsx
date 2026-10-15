@@ -17,7 +17,7 @@ export function Hero() {
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <Link
-            href="/sell"
+            href="/app/new"
             className="press rounded-pill bg-primary px-6 py-3.5 font-bold text-primary-foreground hover:bg-primary/90"
           >
             {HOME.hero.cta}

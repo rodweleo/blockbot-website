@@ -1,0 +1,298 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  Link2,
+  Loader2,
+  Trash2,
+  Type,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useWallet } from "@/contexts/WalletContext";
+import { ApiError, type SellerLink } from "@/lib/linksApi";
+import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
+import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
+import { SELLER_COPY } from "@/content/seller";
+import { useDeleteLink, useEarnings, useSellerLinks } from "./useSeller";
+
+// The seller app's lists: links, sales and withdrawals, plus the all-time card.
+
+const COPY = SELLER_COPY.dashboard;
+const card = "rounded-card border border-border bg-card";
+const smallButton =
+  "press inline-flex items-center gap-1.5 rounded-pill border border-border px-3 py-1.5 text-sm font-semibold hover:border-foreground disabled:opacity-50";
+const KIND_ICON = { file: FileText, text: Type, url: Link2 } as const;
+
+function errorMessage(e: unknown) {
+  return e instanceof Error ? e.message : "Something went wrong.";
+}
+
+function Loading() {
+  return (
+    <div className={cn(card, "p-6")}>
+      <Loader2
+        aria-label="Loading"
+        className="size-5 animate-spin text-muted-foreground"
+      />
+    </div>
+  );
+}
+
+export function LinksList() {
+  const links = useSellerLinks();
+  if (links.isPending) return <Loading />;
+  if (links.isError) {
+    return (
+      <div className={cn(card, "p-6 text-destructive")} role="alert">
+        {errorMessage(links.error)}
+      </div>
+    );
+  }
+  if (links.data.length === 0) {
+    return (
+      <div className={cn(card, "p-8 text-center")}>
+        <p className="text-muted-foreground">{COPY.noLinks}</p>
+        <Link
+          href="/app/new"
+          className="press mt-4 inline-flex rounded-pill bg-primary px-5 py-2.5 font-bold text-primary-foreground"
+        >
+          {COPY.firstLink}
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <ul className={cn(card, "divide-y divide-border")}>
+      {links.data.map((l) => (
+        <LinkRow key={l.id} link={l} />
+      ))}
+    </ul>
+  );
+}
+
+export function SalesList({ limit }: { limit?: number }) {
+  const earnings = useEarnings();
+  if (earnings.isPending) return <Loading />;
+  const payments = earnings.data?.payments ?? [];
+  if (payments.length === 0) {
+    return (
+      <div className={cn(card, "p-6 text-muted-foreground")}>
+        {COPY.noSales}
+      </div>
+    );
+  }
+  return (
+    <ul className={cn(card, "divide-y divide-border")}>
+      {payments.slice(0, limit ?? payments.length).map((p) => (
+        <li
+          key={p.txHash}
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
+        >
+          <div className="min-w-0">
+            <div className="truncate font-semibold">
+              {p.linkTitle ?? COPY.deletedLink}
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {formatWhen(p.createdAt)}
+              {p.payer && (
+                <>
+                  {" "}
+                  · from{" "}
+                  <span className="font-mono">{shortAddress(p.payer)}</span>
+                </>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="tabular font-bold text-ok">
+              +{p.amount} {p.asset}
+            </span>
+            <a
+              href={explorerTxUrl(p.txHash)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="View payment on Stellar Expert"
+              className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="size-4" />
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function WithdrawalsList() {
+  const earnings = useEarnings();
+  if (earnings.isPending) return <Loading />;
+  const withdrawals = earnings.data?.withdrawals ?? [];
+  if (withdrawals.length === 0) {
+    return (
+      <div className={cn(card, "p-6 text-muted-foreground")}>
+        {COPY.noWithdrawals}
+      </div>
+    );
+  }
+  return (
+    <ul className={cn(card, "divide-y divide-border")}>
+      {withdrawals.map((w) => (
+        <li
+          key={w.txHash}
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
+        >
+          <div className="min-w-0">
+            <div className="font-semibold">{COPY.sentToWallet}</div>
+            <div className="tabular text-sm text-muted-foreground">
+              {formatWhen(w.createdAt)} · Paylight fee {w.fee} {w.asset}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="tabular font-bold">
+              {w.toSeller} {w.asset}
+            </span>
+            <a
+              href={explorerTxUrl(w.txHash)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="View withdrawal on Stellar Expert"
+              className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="size-4" />
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** How earnings work, with a link to the payment contract on Stellar. */
+export function EarningsNote() {
+  const earnings = useEarnings();
+  return (
+    <section className={cn(card, "space-y-3 p-5 sm:p-6")}>
+      <p className="text-sm text-muted-foreground">{COPY.earningsNote}</p>
+      {earnings.data?.splitContract && (
+        <a
+          href={explorerAccountUrl(earnings.data.splitContract)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold underline"
+        >
+          {COPY.viewEarnings}
+          <ExternalLink className="size-3.5" />
+        </a>
+      )}
+    </section>
+  );
+}
+
+function LinkRow({ link }: { link: SellerLink }) {
+  const wallet = useWallet();
+  const del = useDeleteLink();
+  const [copied, setCopied] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const Icon = KIND_ICON[link.kind];
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard blocked
+    }
+  }
+
+  async function remove() {
+    setError(null);
+    try {
+      await del.mutateAsync(link.id);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) wallet.signOut();
+      else setError(errorMessage(e));
+      setConfirming(false);
+    }
+  }
+
+  return (
+    <li className="px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1 basis-48">
+          <div className="truncate font-semibold">{link.title}</div>
+          <div className="truncate text-sm text-muted-foreground">
+            <span className="tabular">
+              {link.price} {link.asset}
+            </span>{" "}
+            · {formatAccess(link.accessSeconds)} ·{" "}
+            <span className="font-mono">
+              {link.url.replace(/^https?:\/\//, "")}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {confirming ? (
+            <>
+              <span className="text-sm text-muted-foreground">
+                {COPY.deleteConfirm}
+              </span>
+              <button
+                className={cn(smallButton, "text-destructive")}
+                onClick={() => void remove()}
+                disabled={del.isPending}
+              >
+                {del.isPending && <Loader2 className="size-3.5 animate-spin" />}
+                {COPY.delete}
+              </button>
+              <button
+                className={smallButton}
+                onClick={() => setConfirming(false)}
+              >
+                {COPY.keep}
+              </button>
+            </>
+          ) : (
+            <>
+              <button className={smallButton} onClick={() => void copy()}>
+                {copied ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+                {copied ? "Copied" : "Copy"}
+              </button>
+              <a
+                className={smallButton}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink className="size-3.5" /> Open
+              </a>
+              <button
+                className={smallButton}
+                onClick={() => setConfirming(true)}
+                aria-label={`Delete ${link.title}`}
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}

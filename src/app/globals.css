@@ -50,6 +50,7 @@
   --color-tool: #1D4ED8;
   --color-tool-foreground: #FFFFFF;
 
+  --color-sidebar: #FFFFFF;
   --color-sidebar-background: #FFFBF0;
   --color-sidebar-foreground: #13203F;
   --color-sidebar-primary: #13203F;
@@ -216,6 +217,14 @@
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
 }
 
+/* Phone menu drawer (the app sidebar's Sheet): slides from its edge. Uses
+   `translate`, so it never fights a transform on the panel. */
+@keyframes drawer-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
 /* Withdraw sheet (a centred dialog). Animates `scale`, not `transform`, so it
    composes with the dialog's translate centring. */
 @keyframes sheet-pop {
@@ -250,6 +259,10 @@
   .sheet-pop[data-state="open"] {
     animation: sheet-pop 200ms cubic-bezier(0.23, 1, 0.32, 1);
   }
+
+  [data-slot="sheet-content"][data-side="left"][data-state="open"] {
+    animation: drawer-in-left 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
 }
 
 /* Gentler, not zero: movement goes, fades and loading spinners stay (a frozen
@@ -262,7 +275,8 @@
   }
 
   .menu-pop[data-state="open"],
-  .sheet-pop[data-state="open"] {
+  .sheet-pop[data-state="open"],
+  [data-slot="sheet-content"][data-state="open"] {
     animation: fade-in 150ms ease-out;
   }
 }

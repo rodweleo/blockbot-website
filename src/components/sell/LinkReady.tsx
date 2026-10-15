@@ -112,7 +112,7 @@ export function LinkReady({
           {COPY.another}
         </button>
         <Link
-          href="/dashboard"
+          href="/app"
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 press rounded-pill border border-border text-sm font-semibold hover:border-foreground"
         >
           {COPY.dashboard}

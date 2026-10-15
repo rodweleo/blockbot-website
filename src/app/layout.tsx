@@ -4,6 +4,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import { NavBar } from "@/components/navigation";
 import Footer from "@/components/Footer";
+import { MarketingOnly } from "@/components/MarketingOnly";
 
 const figtree = Figtree({
   variable: "--font-figtree",
@@ -44,9 +45,13 @@ export default function RootLayout({
     >
       <body>
         <Providers>
-          <NavBar />
+          <MarketingOnly>
+            <NavBar />
+          </MarketingOnly>
           {children}
-          <Footer />
+          <MarketingOnly>
+            <Footer />
+          </MarketingOnly>
         </Providers>
       </body>
     </html>

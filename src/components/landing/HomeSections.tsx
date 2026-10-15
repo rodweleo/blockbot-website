@@ -184,7 +184,7 @@ export function FinalCta() {
       <h2 className="font-display text-4xl text-balance sm:text-5xl">
         {HOME.finalTitle}
       </h2>
-      <Link href="/sell" className={`${button} mt-8`}>
+      <Link href="/app/new" className={`${button} mt-8`}>
         {HOME.finalCta}
       </Link>
     </section>

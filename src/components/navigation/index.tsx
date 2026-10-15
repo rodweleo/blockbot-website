@@ -18,7 +18,7 @@ export function NavBar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const links = data?.isConnected
-    ? [...NAV_LINKS, { href: "/dashboard", label: "Dashboard" }]
+    ? [...NAV_LINKS, { href: "/app", label: "Dashboard" }]
     : NAV_LINKS;
 
   return (
@@ -46,7 +46,7 @@ export function NavBar() {
 
         <div className="ml-auto hidden items-center gap-3 md:flex">
           <ConnectButton />
-          <Link href="/sell" className={startSelling}>
+          <Link href="/app/new" className={startSelling}>
             Start selling
           </Link>
         </div>
@@ -78,7 +78,7 @@ export function NavBar() {
             <li className="flex flex-col gap-2 pt-2">
               <ConnectButton />
               <Link
-                href="/sell"
+                href="/app/new"
                 onClick={() => setOpen(false)}
                 className={startSelling}
               >

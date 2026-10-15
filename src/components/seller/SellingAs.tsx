@@ -17,14 +17,14 @@ export function SellingAs({ className }: { className?: string }) {
         <>
           <span className="text-muted-foreground">{COPY.sellingAs}</span>{" "}
           <strong>{name}</strong> ·{" "}
-          <Link href="/shop" className="font-semibold underline">
+          <Link href="/app/shop" className="font-semibold underline">
             {COPY.change}
           </Link>
         </>
       ) : (
         <>
           <span className="text-muted-foreground">{COPY.unnamed}</span>{" "}
-          <Link href="/shop" className="font-semibold underline">
+          <Link href="/app/shop" className="font-semibold underline">
             {COPY.addName}
           </Link>
         </>

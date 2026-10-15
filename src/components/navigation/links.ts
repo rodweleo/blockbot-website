@@ -1,4 +1,5 @@
 // Site navigation. Creators first; developer tools live under "Developers".
+// The seller app lives under /app with its own sidebar.
 
 export interface NavLink {
   href: string;
@@ -11,19 +12,28 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/developers", label: "Developers" },
 ];
 
-/** Inside the shop menu (the button next to "Start selling"). */
+/** The seller app's sidebar. */
+export const APP_NAV: NavLink[] = [
+  { href: "/app", label: "Overview" },
+  { href: "/app/links", label: "My links" },
+  { href: "/app/sales", label: "Sales" },
+  { href: "/app/withdrawals", label: "Withdrawals" },
+  { href: "/app/shop", label: "My shop" },
+];
+
+/** Inside the shop menu on the marketing site. */
 export const ACCOUNT_LINKS: NavLink[] = [
-  { href: "/shop", label: "My shop" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/app", label: "Dashboard" },
+  { href: "/app/shop", label: "My shop" },
 ];
 
 export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
   {
     title: "Paylight",
     links: [
-      { href: "/sell", label: "Start selling" },
-      { href: "/shop", label: "My shop" },
-      { href: "/dashboard", label: "Dashboard" },
+      { href: "/app/new", label: "Start selling" },
+      { href: "/app/shop", label: "My shop" },
+      { href: "/app", label: "Dashboard" },
       { href: "/#how-it-works", label: "How it works" },
     ],
   },
@@ -41,3 +51,15 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
     ],
   },
 ];
+
+/** Pages inside the seller app (they get the sidebar, not the site menu). */
+export function isAppRoute(pathname: string): boolean {
+  return pathname === "/app" || pathname.startsWith("/app/");
+}
+
+/** Where an old /dashboard?tab=… link should go now. */
+export function legacyDashboardHref(tab: string | null | undefined): string {
+  return tab === "links" || tab === "sales" || tab === "withdrawals"
+    ? `/app/${tab}`
+    : "/app";
+}
