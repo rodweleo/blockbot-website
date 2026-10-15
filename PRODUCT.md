@@ -66,4 +66,4 @@ One link, paid by people and by AI agents, settled on Stellar in seconds for a f
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA: text contrast at least 4.5:1, visible keyboard focus, everything usable from 375px wide, and all motion off under `prefers-reduced-motion`. Many users are on phones and slow connections.
+WCAG 2.2 AA: text contrast at least 4.5:1, visible keyboard focus, everything usable from 375px wide, and no movement under `prefers-reduced-motion` (gentle fades and loading spinners stay). Many users are on phones and slow connections.

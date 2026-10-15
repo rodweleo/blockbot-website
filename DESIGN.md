@@ -157,7 +157,7 @@ Sentence-case labels with count badges, no scrollbar (`overflow-x-auto overflow-
 
 ## Do's and Don'ts
 
-- **Do** keep one orchestrated motion moment: the home hero steps fill in, then the sale notification enters. The final state is the default render. Motion is `opacity`/`transform` only, and nothing animates under `prefers-reduced-motion: reduce`.
+- **Do** keep one orchestrated motion moment: the home hero steps fill in, then the sale notification enters. The final state is the default render. Motion is `opacity`/`transform` only, with the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. Transitions name their properties (never `transition-all`). Press feedback is `scale(0.97)` over 160ms everywhere. Under `prefers-reduced-motion: reduce`, movement goes but fades and loading spinners stay: the hero becomes a 200ms opacity fade.
 - **Do** write sentence case and say what a button does.
 - **Don't** use marquees, blinking carets, pulse rings or per-section fade-ups.
 - **Don't** use "→" suffixes, middle-dot meta strings as decoration, or `//` eyebrows.

@@ -167,7 +167,7 @@ export function Faq() {
               {f.q}
               <Plus
                 aria-hidden
-                className="size-5 shrink-0 text-muted-foreground group-open:rotate-45"
+                className="size-5 shrink-0 text-muted-foreground group-open:rotate-45 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]"
               />
             </summary>
             <p className="max-w-[62ch] pb-5 text-muted-foreground">{f.a}</p>

@@ -1,0 +1,58 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Motion rules from the animation review (Emil Kowalski's standards).
+
+const css = () => fs.readFileSync("src/app/globals.css", "utf8");
+
+/** The body of the first `@media (prefers-reduced-motion: reduce)` block. */
+function reduceBlock(source: string): string {
+  const start = source.search(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  if (start < 0) return "";
+  let depth = 0;
+  for (let i = source.indexOf("{", start); i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    if (source[i] === "}" && --depth === 0) return source.slice(start, i + 1);
+  }
+  return "";
+}
+
+describe("reduced motion", () => {
+  it("is gentler, not zero: no blanket kill of every animation", () => {
+    const block = reduceBlock(css());
+    expect(block).not.toMatch(/animation:\s*none\s*!important/);
+    expect(block).not.toMatch(/transition:\s*none\s*!important/);
+  });
+
+  it("keeps the hero as an opacity-only fade", () => {
+    const source = css();
+    expect(reduceBlock(source)).toMatch(/\.hero-reveal[^{]*\{[^}]*hero-fade/);
+    const fade =
+      source.match(/@keyframes hero-fade\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(fade).toMatch(/opacity:\s*0/);
+    expect(fade).not.toMatch(/transform/);
+  });
+});
+
+describe("transitions", () => {
+  const files = [
+    "src/components/ui/button.tsx",
+    "src/components/ui/tabs.tsx",
+    "src/components/landing/HomeSections.tsx",
+  ];
+
+  it("name their properties instead of transition-all", () => {
+    for (const f of files) {
+      expect(fs.readFileSync(path.resolve(f), "utf8"), f).not.toMatch(
+        /\btransition-all\b/,
+      );
+    }
+  });
+
+  it("press like the rest of Paylight: scale, not a 1px nudge", () => {
+    const button = fs.readFileSync("src/components/ui/button.tsx", "utf8");
+    expect(button).not.toMatch(/translate-y-px/);
+    expect(button).toMatch(/active:[^"\s]*scale-\[0\.97\]/);
+  });
+});
