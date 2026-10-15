@@ -6,19 +6,24 @@ interface SectionLabelProps {
   className?: string;
 }
 
+/** Older pages pass "// label" strings; show them as plain sentence case. */
+function clean(node: React.ReactNode): React.ReactNode {
+  if (typeof node !== "string") return node;
+  const text = node.replace(/^\s*\/\/\s*/, "").trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function SectionLabel({
   children,
   right,
   className,
 }: SectionLabelProps) {
   return (
-    <div className={cn("flex items-end justify-between mb-6", className)}>
-      <span className="font-mono text-[11px] uppercase tracking-ui text-tertiary">
-        {children}
+    <div className={cn("mb-6 flex items-end justify-between", className)}>
+      <span className="text-sm font-semibold text-muted-foreground">
+        {clean(children)}
       </span>
-      {right && (
-        <span className="font-mono text-[11px] text-tertiary">{right}</span>
-      )}
+      {right && <span className="text-sm text-muted-foreground">{right}</span>}
     </div>
   );
 }
