@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOME } from "@/content/home";
+import { SELLER_COPY } from "@/content/seller";
 
 /** Every string inside a content object, however deeply nested. */
 export function strings(value: unknown): string[] {
@@ -33,5 +34,29 @@ describe("home page copy", () => {
     );
     expect(HOME.sale).toBe("+ 1.80 USDC · Amina just bought your recipe");
     expect(HOME.steps).toHaveLength(3);
+  });
+});
+
+describe("seller page copy", () => {
+  it("speaks plainly to creators", () => {
+    expectPlainCopy(SELLER_COPY);
+  });
+
+  it("says what to do when there's nothing yet", () => {
+    expect(SELLER_COPY.dashboard.nothingToWithdraw).toBe(
+      "Nothing to withdraw yet",
+    );
+    expect(SELLER_COPY.dashboard.noSales).toBe(
+      "No sales yet. Share your link where your audience hangs out: WhatsApp, Instagram, your class group.",
+    );
+    expect(SELLER_COPY.gate.slowWallet).toBe(
+      "Still looking for your wallet. Make sure Freighter is unlocked, then refresh the page.",
+    );
+  });
+
+  it("never calls earnings a contract", () => {
+    const all = JSON.stringify(SELLER_COPY);
+    expect(all).not.toMatch(/payment contract/i);
+    expect(all).not.toMatch(/blockbot/i);
   });
 });

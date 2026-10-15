@@ -17,20 +17,23 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type Asset, type SellerLink } from "@/lib/linksApi";
-import { truncateAddress } from "@/lib/format";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
-import { formatAccess, formatWhen } from "@/lib/sellerFormat";
+import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
+import { SELLER_COPY } from "@/content/seller";
 import {
   useDeleteLink,
   useEarnings,
   useSellerLinks,
   useWithdraw,
 } from "./useSeller";
+import { DisplayNameField } from "./DisplayNameField";
 import { UsdcSetup } from "./UsdcSetup";
 
-const card = "bg-card border-hairline border-border rounded-card";
+const COPY = SELLER_COPY.dashboard;
+const card = "rounded-card border border-border bg-card";
 const smallButton =
-  "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border-hairline border-border text-xs hover:border-primary/60 disabled:opacity-50";
+  "press inline-flex items-center gap-1.5 rounded-pill border border-border px-3 py-1.5 text-sm font-semibold hover:border-foreground disabled:opacity-50";
+const sectionLabel = "text-sm font-semibold text-muted-foreground";
 
 const KIND_ICON = {
   file: FileText,
@@ -46,7 +49,7 @@ const tabTrigger = "flex-none px-3 py-1.5";
 function TabCount({ n }: { n?: number }) {
   if (n === undefined) return null;
   return (
-    <span className="rounded-full bg-muted px-1.5 font-mono text-[11px] text-muted-foreground">
+    <span className="tabular rounded-full bg-muted px-1.5 text-xs text-muted-foreground">
       {n}
     </span>
   );
@@ -91,7 +94,7 @@ export function SellerDashboard() {
         setWithdrawResult(`There was no ${asset} to withdraw.`);
       } else {
         setWithdrawResult(
-          `Sent ${r.seller} ${asset} to your wallet (blockbot fee ${r.fee} ${asset}).`,
+          `Withdrawn: ${r.seller} ${asset} sent to your wallet (Paylight fee ${r.fee} ${asset}).`,
         );
         setWithdrawTx(r.txHash);
       }
@@ -106,49 +109,51 @@ export function SellerDashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Money */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className={cn(card, "p-5 md:col-span-2")}>
-          <div className="font-mono text-[11px] uppercase tracking-ui text-tertiary">
-            ready to withdraw
-          </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <section
+          aria-labelledby="ready-title"
+          className={cn(card, "p-5 sm:p-6 md:col-span-2")}
+        >
+          <h2 id="ready-title" className={sectionLabel}>
+            {COPY.readyToWithdraw}
+          </h2>
           {earnings.isPending ? (
-            <Loader2 className="mt-4 h-5 w-5 animate-spin text-muted-foreground" />
+            <Loader2 className="mt-4 size-5 animate-spin text-muted-foreground" />
           ) : earnings.isError ? (
-            <p role="alert" className="mt-3 text-sm text-destructive">
+            <p role="alert" className="mt-3 text-destructive">
               {errorMessage(earnings.error)}
             </p>
           ) : (
             <>
-              <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
-                {(["XLM", "USDC"] as Asset[]).map((asset) => {
+              <div className="mt-3 flex flex-wrap gap-x-10 gap-y-5">
+                {(["USDC", "XLM"] as Asset[]).map((asset) => {
                   const amount = available?.[asset];
                   const blocked = earnings.data?.canReceive?.[asset] === false;
                   const hasFunds = !!amount && amount !== "0" && !blocked;
                   return (
-                    <div key={asset} className="flex items-end gap-3">
-                      <div>
-                        <div className="font-display font-extrabold text-3xl tracking-tight">
-                          {amount ?? "—"}
-                        </div>
-                        <div className="font-mono text-xs text-muted-foreground">
+                    <div key={asset} className="space-y-2">
+                      <div className="tabular font-display text-4xl">
+                        {amount ?? "—"}{" "}
+                        <span className="text-lg text-muted-foreground">
                           {asset}
-                        </div>
+                        </span>
                       </div>
                       <button
                         className={cn(
-                          "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-display font-medium",
+                          "press inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-bold",
                           hasFunds
                             ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                            : "border-hairline border-border text-muted-foreground",
+                            : "cursor-default border border-border text-muted-foreground",
                         )}
                         disabled={!hasFunds || withdraw.isPending}
                         onClick={() => void doWithdraw(asset)}
                       >
                         {withdraw.isPending && withdraw.variables === asset && (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="size-4 animate-spin" />
                         )}
-                        Withdraw
+                        {hasFunds
+                          ? `${COPY.withdraw} ${amount} ${asset}`
+                          : COPY.nothingToWithdraw}
                       </button>
                     </div>
                   );
@@ -156,19 +161,17 @@ export function SellerDashboard() {
               </div>
               <UsdcSetup />
               {available === null && (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Couldn&apos;t read your balance right now. Try again in a
-                  moment.
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {COPY.balanceUnavailable}
                 </p>
               )}
-              <p className="mt-4 text-xs text-muted-foreground">
-                Sales collect in your payment contract. Withdrawing sends 90% to
-                your wallet and 10% to blockbot. Network fees are on us.
+              <p className="mt-5 max-w-[62ch] text-sm text-muted-foreground">
+                {COPY.earningsNote}
               </p>
             </>
           )}
           {withdrawResult && (
-            <p role="status" className="mt-3 text-sm text-primary">
+            <p role="status" className="mt-3 font-semibold text-ok">
               {withdrawResult}{" "}
               {withdrawTx && (
                 <a
@@ -183,28 +186,26 @@ export function SellerDashboard() {
             </p>
           )}
           {withdrawError && (
-            <p role="alert" className="mt-3 text-sm text-destructive">
+            <p role="alert" className="mt-3 text-destructive">
               {withdrawError}
             </p>
           )}
-        </div>
+        </section>
 
-        <div className={cn(card, "p-5 space-y-4")}>
+        <section className={cn(card, "space-y-4 p-5 sm:p-6")}>
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-ui text-tertiary">
-              all-time sales
-            </div>
-            <div className="mt-2 font-display font-extrabold text-3xl tracking-tight">
+            <h2 className={sectionLabel}>{COPY.allTime}</h2>
+            <div className="tabular mt-2 font-display text-4xl">
               {totals?.count ?? "—"}
             </div>
             {totals && totals.count > 0 && (
-              <div className="font-mono text-xs text-muted-foreground">
+              <div className="tabular text-sm text-muted-foreground">
                 {[
-                  totals.XLM !== "0" && `${totals.XLM} XLM`,
                   totals.USDC !== "0" && `${totals.USDC} USDC`,
+                  totals.XLM !== "0" && `${totals.XLM} XLM`,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(" and ")}
               </div>
             )}
           </div>
@@ -213,62 +214,60 @@ export function SellerDashboard() {
               href={explorerAccountUrl(earnings.data.splitContract)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-primary underline"
-              title={earnings.data.splitContract}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold underline"
             >
-              Payment contract {truncateAddress(earnings.data.splitContract)}
-              <ExternalLink className="h-3 w-3" />
+              {COPY.viewEarnings}
+              <ExternalLink className="size-3.5" />
             </a>
           )}
-        </div>
+        </section>
+      </div>
+
+      <div className={cn(card, "p-5 sm:p-6")}>
+        <DisplayNameField className="max-w-xl" />
       </div>
 
       <Tabs value={tab} onValueChange={selectTab} className="gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="h-auto max-w-full overflow-x-auto">
+          <TabsList className="h-auto max-w-full overflow-x-auto overflow-y-hidden">
             <TabsTrigger value="links" className={tabTrigger}>
-              My links
+              {COPY.tabs.links}
               <TabCount n={links.data?.length} />
             </TabsTrigger>
             <TabsTrigger value="sales" className={tabTrigger}>
-              Sales
+              {COPY.tabs.sales}
               <TabCount n={totals?.count} />
             </TabsTrigger>
             <TabsTrigger value="withdrawals" className={tabTrigger}>
-              Withdrawals
+              {COPY.tabs.withdrawals}
               <TabCount n={earnings.data?.withdrawals?.length} />
             </TabsTrigger>
           </TabsList>
           <Link
             href="/sell"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground font-display font-medium text-sm hover:bg-primary/90"
+            className="press inline-flex items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90"
           >
-            <Plus className="h-4 w-4" /> New link
+            <Plus className="size-4" /> {COPY.newLink}
           </Link>
         </div>
 
         <TabsContent value="links">
           {links.isPending ? (
             <div className={cn(card, "p-6")}>
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="size-5 animate-spin text-muted-foreground" />
             </div>
           ) : links.isError ? (
-            <div
-              className={cn(card, "p-6 text-sm text-destructive")}
-              role="alert"
-            >
+            <div className={cn(card, "p-6 text-destructive")} role="alert">
               {errorMessage(links.error)}
             </div>
           ) : links.data.length === 0 ? (
             <div className={cn(card, "p-8 text-center")}>
-              <p className="text-sm text-muted-foreground">
-                You haven&apos;t created any links yet.
-              </p>
+              <p className="text-muted-foreground">{COPY.noLinks}</p>
               <Link
                 href="/sell"
-                className="mt-4 inline-flex items-center gap-1.5 text-primary underline text-sm"
+                className="press mt-4 inline-flex rounded-pill bg-primary px-5 py-2.5 font-bold text-primary-foreground"
               >
-                Create your first link
+                {COPY.firstLink}
               </Link>
             </div>
           ) : (
@@ -286,19 +285,27 @@ export function SellerDashboard() {
               {earnings.data.payments.map((p) => (
                 <li
                   key={p.txHash}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
                 >
                   <div className="min-w-0">
-                    <div className="truncate">
-                      {p.linkTitle ?? "Deleted link"}
+                    <div className="truncate font-semibold">
+                      {p.linkTitle ?? COPY.deletedLink}
                     </div>
-                    <div className="font-mono text-[11px] text-tertiary">
+                    <div className="text-sm text-muted-foreground">
                       {formatWhen(p.createdAt)}
-                      {p.payer && ` · from ${truncateAddress(p.payer)}`}
+                      {p.payer && (
+                        <>
+                          {" "}
+                          · from{" "}
+                          <span className="font-mono">
+                            {shortAddress(p.payer)}
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-primary">
+                    <span className="tabular font-bold text-ok">
                       +{p.amount} {p.asset}
                     </span>
                     <a
@@ -308,15 +315,15 @@ export function SellerDashboard() {
                       aria-label="View payment on Stellar Expert"
                       className="text-muted-foreground hover:text-foreground"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="size-4" />
                     </a>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
-              No sales yet. Share your links and sales show up here.
+            <div className={cn(card, "p-6 text-muted-foreground")}>
+              {COPY.noSales}
             </div>
           )}
         </TabsContent>
@@ -328,16 +335,16 @@ export function SellerDashboard() {
               {earnings.data.withdrawals.map((w) => (
                 <li
                   key={w.txHash}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"
                 >
                   <div className="min-w-0">
-                    <div>Sent to your wallet</div>
-                    <div className="font-mono text-[11px] text-tertiary">
-                      {formatWhen(w.createdAt)} · blockbot fee {w.fee} {w.asset}
+                    <div className="font-semibold">{COPY.sentToWallet}</div>
+                    <div className="tabular text-sm text-muted-foreground">
+                      {formatWhen(w.createdAt)} · Paylight fee {w.fee} {w.asset}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono">
+                    <span className="tabular font-bold">
                       {w.toSeller} {w.asset}
                     </span>
                     <a
@@ -347,16 +354,15 @@ export function SellerDashboard() {
                       aria-label="View withdrawal on Stellar Expert"
                       className="text-muted-foreground hover:text-foreground"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="size-4" />
                     </a>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
-              No withdrawals yet. When you withdraw, each payout shows up here
-              with a link to the transaction.
+            <div className={cn(card, "p-6 text-muted-foreground")}>
+              {COPY.noWithdrawals}
             </div>
           )}
         </TabsContent>
@@ -397,42 +403,47 @@ function LinkRow({ link }: { link: SellerLink }) {
   return (
     <li className="px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1 basis-48">
-          <div className="truncate text-sm font-medium">{link.title}</div>
-          <div className="font-mono text-[11px] text-tertiary truncate">
-            {link.price} {link.asset} · {formatAccess(link.accessSeconds)} ·{" "}
-            {link.url.replace(/^https?:\/\//, "")}
+          <div className="truncate font-semibold">{link.title}</div>
+          <div className="truncate text-sm text-muted-foreground">
+            <span className="tabular">
+              {link.price} {link.asset}
+            </span>{" "}
+            · {formatAccess(link.accessSeconds)} ·{" "}
+            <span className="font-mono">
+              {link.url.replace(/^https?:\/\//, "")}
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {confirming ? (
             <>
-              <span className="text-xs text-muted-foreground">
-                Delete this link?
+              <span className="text-sm text-muted-foreground">
+                {COPY.deleteConfirm}
               </span>
               <button
                 className={cn(smallButton, "text-destructive")}
                 onClick={() => void remove()}
                 disabled={del.isPending}
               >
-                {del.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                Delete
+                {del.isPending && <Loader2 className="size-3.5 animate-spin" />}
+                {COPY.delete}
               </button>
               <button
                 className={smallButton}
                 onClick={() => setConfirming(false)}
               >
-                Keep
+                {COPY.keep}
               </button>
             </>
           ) : (
             <>
               <button className={smallButton} onClick={() => void copy()}>
                 {copied ? (
-                  <Check className="h-3 w-3" />
+                  <Check className="size-3.5" />
                 ) : (
-                  <Copy className="h-3 w-3" />
+                  <Copy className="size-3.5" />
                 )}
                 {copied ? "Copied" : "Copy"}
               </button>
@@ -442,21 +453,21 @@ function LinkRow({ link }: { link: SellerLink }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                <ExternalLink className="h-3 w-3" /> Open
+                <ExternalLink className="size-3.5" /> Open
               </a>
               <button
                 className={smallButton}
                 onClick={() => setConfirming(true)}
                 aria-label={`Delete ${link.title}`}
               >
-                <Trash2 className="h-3 w-3" />
+                <Trash2 className="size-3.5" />
               </button>
             </>
           )}
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-destructive">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {error}
         </p>
       )}

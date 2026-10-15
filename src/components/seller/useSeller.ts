@@ -80,6 +80,17 @@ export function useDeleteLink() {
   });
 }
 
+/** Sets or clears the seller's display name ("Sold by …"). */
+export function useUpdateMe() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (displayName: string | null) => api.updateMe({ displayName }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "me"] }),
+  });
+}
+
 /** Adds a USDC trustline to the signed-in wallet (signed in Freighter). */
 export function useAddUsdc() {
   const { address } = useWallet();

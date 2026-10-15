@@ -1,13 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, PenLine, Wallet } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
 import { APP_NETWORK, FREIGHTER_INSTALL_URL } from "@/lib/stellarWallet";
-import { truncateAddress } from "@/lib/format";
+import { shortAddress } from "@/lib/sellerFormat";
+import { SELLER_COPY } from "@/content/seller";
 
-// Shows the one next step a seller needs (install, connect, switch network,
-// sign in) and renders the page only once they are signed in.
+// Shows the one next step a seller needs (get a wallet, connect, switch
+// network, sign in) and renders the page only once they are signed in.
+
+const COPY = SELLER_COPY.gate;
+export const SLOW_WALLET_MS = 8000;
 
 function Panel({
   icon,
@@ -19,28 +23,53 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className="max-w-xl mx-auto bg-card border-hairline border-border rounded-card p-6 sm:p-8 text-center">
-      <div className="mx-auto mb-4 grid place-items-center h-11 w-11 rounded-full bg-primary/10 text-primary">
+    <div className="mx-auto max-w-xl rounded-card border border-border bg-card p-6 text-center sm:p-8">
+      <div className="mx-auto mb-4 grid size-11 place-items-center rounded-full bg-sun-wash">
         {icon}
       </div>
-      <h2 className="font-display font-bold text-xl">{title}</h2>
-      <div className="mt-3 text-sm text-muted-foreground space-y-4">
-        {children}
-      </div>
+      <h2 className="font-display text-2xl">{title}</h2>
+      <div className="mt-3 space-y-4 text-muted-foreground">{children}</div>
     </div>
   );
 }
 
 const primaryButton =
-  "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-display font-medium text-sm hover:bg-primary/90 disabled:opacity-60";
+  "press inline-flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
+
+/** Waiting on the wallet extension for longer than SLOW_WALLET_MS. */
+function useSlow(active: boolean) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const t = setTimeout(() => setSlow(true), SLOW_WALLET_MS);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [active]);
+  return active && slow;
+}
 
 export function SellerGate({ children }: { children: ReactNode }) {
   const wallet = useWallet();
+  const slow = useSlow(wallet.status === "loading");
 
   if (wallet.status === "loading") {
     return (
-      <div className="grid place-items-center py-24 text-muted-foreground">
-        <Loader2 className="h-5 w-5 animate-spin" aria-label="Loading" />
+      <div
+        className="grid place-items-center gap-4 py-24 text-center text-muted-foreground"
+        role="status"
+      >
+        <Loader2 className="size-5 animate-spin" aria-hidden />
+        <p>{slow ? COPY.slowWallet : COPY.loading}</p>
+        {slow && (
+          <button
+            className={primaryButton}
+            onClick={() => window.location.reload()}
+          >
+            {COPY.refresh}
+          </button>
+        )}
       </div>
     );
   }
@@ -53,26 +82,23 @@ export function SellerGate({ children }: { children: ReactNode }) {
 
   if (wallet.status === "no-freighter") {
     return (
-      <Panel icon={<Wallet className="h-5 w-5" />} title="Install Freighter">
-        <p>
-          Freighter is a free Stellar wallet for your browser. Your earnings are
-          paid into it, and you use it to sign in. No password needed.
-        </p>
+      <Panel icon={<Wallet className="size-5" />} title={COPY.installTitle}>
+        <p>{COPY.installBody}</p>
         <a
           href={FREIGHTER_INSTALL_URL}
           target="_blank"
           rel="noreferrer"
           className={primaryButton}
         >
-          Get Freighter
+          {COPY.installCta}
         </a>
-        <p className="text-xs">
-          Installed it already?{" "}
+        <p className="text-sm">
+          {COPY.installedAlready}{" "}
           <button
-            className="text-primary underline"
+            className="font-semibold text-foreground underline"
             onClick={() => void wallet.refresh()}
           >
-            Check again
+            {COPY.checkAgain}
           </button>
         </p>
       </Panel>
@@ -81,15 +107,15 @@ export function SellerGate({ children }: { children: ReactNode }) {
 
   if (!wallet.address || wallet.status === "disconnected") {
     return (
-      <Panel icon={<Wallet className="h-5 w-5" />} title="Connect your wallet">
-        <p>Your earnings go straight to this wallet.</p>
+      <Panel icon={<Wallet className="size-5" />} title={COPY.connectTitle}>
+        <p>{COPY.connectBody}</p>
         <button
           className={primaryButton}
           onClick={() => void wallet.connect()}
           disabled={wallet.connecting}
         >
-          {wallet.connecting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Connect Freighter
+          {wallet.connecting && <Loader2 className="size-4 animate-spin" />}
+          {COPY.connectCta}
         </button>
         {error}
       </Panel>
@@ -97,21 +123,15 @@ export function SellerGate({ children }: { children: ReactNode }) {
   }
 
   if (wallet.status === "wrong-network") {
+    const test = APP_NETWORK === "testnet";
     return (
       <Panel
-        icon={<AlertTriangle className="h-5 w-5" />}
-        title={`Switch Freighter to ${APP_NETWORK}`}
+        icon={<AlertTriangle className="size-5" />}
+        title={test ? COPY.testModeTitle : COPY.mainTitle}
       >
-        <p>
-          blockbot runs on Stellar {APP_NETWORK} for now. Open Freighter, choose
-          the network menu at the top, and pick{" "}
-          <strong className="text-foreground">
-            {APP_NETWORK === "testnet" ? "Test Net" : "Main Net"}
-          </strong>
-          .
-        </p>
+        <p>{test ? COPY.testModeBody : COPY.mainBody}</p>
         <button className={primaryButton} onClick={() => void wallet.refresh()}>
-          I&apos;ve switched
+          {COPY.switched}
         </button>
       </Panel>
     );
@@ -119,21 +139,16 @@ export function SellerGate({ children }: { children: ReactNode }) {
 
   if (!wallet.signedIn) {
     return (
-      <Panel icon={<PenLine className="h-5 w-5" />} title="Sign in to sell">
-        <p>
-          Freighter will ask you to sign a short message. It proves this wallet
-          is yours. It&apos;s free and doesn&apos;t move any money.
-        </p>
-        <p className="font-mono text-xs text-tertiary">
-          {truncateAddress(wallet.address)}
-        </p>
+      <Panel icon={<PenLine className="size-5" />} title={COPY.signInTitle}>
+        <p>{COPY.signInBody}</p>
+        <p className="font-mono text-sm">{shortAddress(wallet.address)}</p>
         <button
           className={primaryButton}
           onClick={() => void wallet.signIn()}
           disabled={wallet.signingIn}
         >
-          {wallet.signingIn && <Loader2 className="h-4 w-4 animate-spin" />}
-          Sign in with Freighter
+          {wallet.signingIn && <Loader2 className="size-4 animate-spin" />}
+          {COPY.signInCta}
         </button>
         {error}
       </Panel>

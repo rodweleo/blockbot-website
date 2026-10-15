@@ -1,10 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   FileText,
   Link2,
@@ -21,55 +19,41 @@ import {
   type LinkKind,
   type SellerLink,
 } from "@/lib/linksApi";
+import { APP_NETWORK } from "@/lib/stellarWallet";
 import {
   ACCESS_PRESETS,
   MAX_UPLOAD_BYTES,
   PLATFORM_FEE_PERCENT,
+  assetLabel,
+  defaultAsset,
   feeAmount,
   formatBytes,
   isValidPrice,
   sellerShare,
 } from "@/lib/sellerFormat";
+import { SELLER_COPY } from "@/content/seller";
 import { useCreateLink, useSellerAccount } from "@/components/seller/useSeller";
+import { DisplayNameField } from "@/components/seller/DisplayNameField";
 import { UsdcSetup } from "@/components/seller/UsdcSetup";
 import { LinkReady } from "./LinkReady";
 
-const STEPS = ["What you're selling", "Price", "Your link"];
+const COPY = SELLER_COPY.wizard;
 
-const KINDS: {
-  kind: LinkKind;
-  icon: ReactNode;
-  title: string;
-  hint: string;
-}[] = [
-  {
-    kind: "file",
-    icon: <FileText className="h-5 w-5" />,
-    title: "A file",
-    hint: "PDF, ebook, photo, music, zip… up to 25 MB",
-  },
-  {
-    kind: "text",
-    icon: <Type className="h-5 w-5" />,
-    title: "Some text",
-    hint: "A recipe, a guide, a code, a secret tip",
-  },
-  {
-    kind: "url",
-    icon: <Link2 className="h-5 w-5" />,
-    title: "A web address or API",
-    hint: "Charge each time someone opens your URL",
-  },
-];
+const KIND_ICONS: Record<LinkKind, ReactNode> = {
+  file: <FileText className="size-5" />,
+  text: <Type className="size-5" />,
+  url: <Link2 className="size-5" />,
+};
+const KINDS: LinkKind[] = ["file", "text", "url"];
 
-const label =
-  "block font-mono text-[11px] uppercase tracking-ui text-tertiary mb-2";
+const label = "mb-1.5 block text-sm font-semibold";
 const input =
-  "w-full bg-background border-hairline border-border rounded-md px-3 py-2.5 text-sm focus:outline-none focus:border-primary";
+  "w-full rounded-[10px] border border-border bg-card px-3 py-2.5 focus:border-foreground focus:outline-none";
 const primaryButton =
-  "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary text-primary-foreground font-display font-medium text-sm hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed";
+  "press inline-flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3 font-bold text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50";
 const ghostButton =
-  "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border-hairline border-border text-sm hover:border-primary/60";
+  "press inline-flex items-center justify-center gap-2 rounded-pill border border-border px-4 py-2.5 text-sm font-semibold hover:border-foreground";
+const card = "rounded-card border border-border bg-card";
 
 export function SellWizard() {
   const wallet = useWallet();
@@ -84,7 +68,7 @@ export function SellWizard() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [asset, setAsset] = useState<Asset>("XLM");
+  const [asset, setAsset] = useState<Asset>(defaultAsset(APP_NETWORK));
   const [accessSeconds, setAccessSeconds] = useState<number>(86_400);
   const [created, setCreated] = useState<SellerLink | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -101,7 +85,7 @@ export function SellWizard() {
       return;
     }
     if (f.size === 0) {
-      setFormError("That file is empty.");
+      setFormError("That file is empty. Choose another one.");
       return;
     }
     setFile(f);
@@ -156,73 +140,74 @@ export function SellWizard() {
     setFormError(null);
   }
 
+  const blocker =
+    step === 0
+      ? contentReady
+        ? null
+        : COPY.missing[kind]
+      : priceReady
+        ? null
+        : price === ""
+          ? COPY.missingPrice
+          : null;
+
   return (
-    <div className="grid lg:grid-cols-[1fr_320px] gap-6">
-      <div className="bg-card border-hairline border-border rounded-card p-5 sm:p-8 min-w-0">
-        <ol className="mb-8 flex items-center gap-2 overflow-x-auto pb-1">
-          {STEPS.map((s, i) => (
-            <li key={s} className="flex items-center gap-2 shrink-0">
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className={cn(card, "min-w-0 p-5 sm:p-8")}>
+        <ol className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {COPY.steps.map((s, i) => (
+            <li key={s} className="flex items-center gap-2">
               <span
                 className={cn(
-                  "grid place-items-center h-6 w-6 rounded-full border-hairline font-mono text-[10px]",
+                  "grid size-6 place-items-center rounded-full border text-xs font-bold",
                   i < step &&
-                    "bg-primary border-primary text-primary-foreground",
-                  i === step && "border-primary text-primary",
-                  i > step && "border-border text-tertiary",
+                    "border-foreground bg-primary text-primary-foreground",
+                  i === step && "border-foreground",
+                  i > step && "border-border text-muted-foreground",
                 )}
               >
-                {i < step ? <Check className="h-3 w-3" /> : i + 1}
+                {i < step ? <Check className="size-3.5" /> : i + 1}
               </span>
               <span
                 className={cn(
-                  "font-mono text-[11px]",
-                  i === step ? "text-foreground" : "text-tertiary",
+                  "text-sm",
+                  i === step ? "font-semibold" : "text-muted-foreground",
                 )}
+                aria-current={i === step ? "step" : undefined}
               >
                 {s}
               </span>
-              {i < STEPS.length - 1 && <span className="w-6 h-px bg-border" />}
+              {i < COPY.steps.length - 1 && (
+                <span aria-hidden className="h-px w-5 bg-border" />
+              )}
             </li>
           ))}
         </ol>
 
         {step === 0 && (
           <div className="space-y-6">
-            <h2 className="font-display font-bold text-xl">
-              What are you selling?
-            </h2>
-            <div className="grid sm:grid-cols-3 gap-3" role="radiogroup">
+            <h2 className="font-display text-2xl">{COPY.whatTitle}</h2>
+            <div className="grid gap-3 sm:grid-cols-3" role="radiogroup">
               {KINDS.map((k) => (
                 <button
-                  key={k.kind}
+                  key={k}
                   role="radio"
-                  aria-checked={kind === k.kind}
+                  aria-checked={kind === k}
                   onClick={() => {
-                    setKind(k.kind);
+                    setKind(k);
                     setFormError(null);
                   }}
                   className={cn(
-                    "text-left rounded-md border-hairline p-4 transition-colors",
-                    kind === k.kind
-                      ? "border-primary bg-primary/10"
-                      : "border-border hover:border-primary/50",
+                    "rounded-[10px] border p-4 text-left",
+                    kind === k
+                      ? "border-foreground bg-sun-wash"
+                      : "border-border hover:border-foreground",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "block mb-2",
-                      kind === k.kind
-                        ? "text-primary"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {k.icon}
-                  </span>
-                  <span className="block font-display font-medium text-sm">
-                    {k.title}
-                  </span>
-                  <span className="block mt-1 text-xs text-muted-foreground">
-                    {k.hint}
+                  <span className="mb-2 block">{KIND_ICONS[k]}</span>
+                  <span className="block font-bold">{COPY.kinds[k].title}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    {COPY.kinds[k].hint}
                   </span>
                 </button>
               ))}
@@ -230,7 +215,7 @@ export function SellWizard() {
 
             {kind === "file" && (
               <div>
-                <span className={label}>your file</span>
+                <span className={label}>{COPY.fileLabel}</span>
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
@@ -245,23 +230,23 @@ export function SellWizard() {
                     pickFile(e.dataTransfer.files?.[0]);
                   }}
                   className={cn(
-                    "w-full rounded-md border border-dashed px-4 py-8 text-center transition-colors",
+                    "w-full rounded-[10px] border border-dashed px-4 py-8 text-center",
                     dragging
-                      ? "border-primary bg-primary/10"
-                      : "border-border hover:border-primary/60",
+                      ? "border-foreground bg-sun-wash"
+                      : "border-border hover:border-foreground",
                   )}
                 >
-                  <Upload className="mx-auto h-5 w-5 text-muted-foreground" />
+                  <Upload className="mx-auto size-5 text-muted-foreground" />
                   {file ? (
-                    <span className="mt-2 block text-sm">
+                    <span className="mt-2 block break-all">
                       {file.name}{" "}
                       <span className="text-muted-foreground">
                         ({formatBytes(file.size)})
                       </span>
                     </span>
                   ) : (
-                    <span className="mt-2 block text-sm text-muted-foreground">
-                      Drop a file here, or click to choose one
+                    <span className="mt-2 block text-muted-foreground">
+                      {COPY.fileDrop}
                     </span>
                   )}
                 </button>
@@ -277,14 +262,14 @@ export function SellWizard() {
             {kind === "text" && (
               <div>
                 <label htmlFor="sell-text" className={label}>
-                  the text buyers unlock
+                  {COPY.textLabel}
                 </label>
                 <textarea
                   id="sell-text"
                   value={text}
                   onChange={(e) => setText(e.target.value.slice(0, 100_000))}
                   rows={7}
-                  placeholder="Paste or type what people get after paying"
+                  placeholder={COPY.textPlaceholder}
                   className={cn(input, "resize-y")}
                 />
               </div>
@@ -293,47 +278,46 @@ export function SellWizard() {
             {kind === "url" && (
               <div>
                 <label htmlFor="sell-url" className={label}>
-                  web address
+                  {COPY.urlLabel}
                 </label>
                 <input
                   id="sell-url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://api.example.com/report"
+                  placeholder={COPY.urlPlaceholder}
                   inputMode="url"
-                  className={cn(input, "font-mono")}
+                  className={cn(input, "font-mono text-sm")}
                 />
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  blockbot fetches this address for each buyer, so it stays
-                  private. Only sell content you have the rights to.
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  {COPY.urlHint}
                 </p>
               </div>
             )}
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="sell-title" className={label}>
-                  title
+                  {COPY.titleLabel}
                 </label>
                 <input
                   id="sell-title"
                   value={title}
                   maxLength={120}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Grandma's chili recipe"
+                  placeholder={COPY.titlePlaceholder}
                   className={input}
                 />
               </div>
               <div>
                 <label htmlFor="sell-desc" className={label}>
-                  short description (optional)
+                  {COPY.descriptionLabel}
                 </label>
                 <input
                   id="sell-desc"
                   value={description}
                   maxLength={1000}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="What buyers get"
+                  placeholder={COPY.descriptionPlaceholder}
                   className={input}
                 />
               </div>
@@ -343,58 +327,54 @@ export function SellWizard() {
 
         {step === 1 && (
           <div className="space-y-6">
-            <h2 className="font-display font-bold text-xl">
-              How much does it cost?
-            </h2>
+            <h2 className="font-display text-2xl">{COPY.priceTitle}</h2>
             <div>
               <label htmlFor="sell-price" className={label}>
-                price
+                {COPY.priceLabel}
               </label>
-              <div className="flex gap-2">
-                <input
-                  id="sell-price"
-                  value={price}
-                  onChange={(e) =>
-                    setPrice(e.target.value.replace(",", ".").trim())
-                  }
-                  placeholder="0.5"
-                  inputMode="decimal"
-                  className={cn(input, "font-mono text-lg")}
-                  aria-invalid={price !== "" && !priceReady}
-                />
-                <div
-                  className="flex rounded-md border-hairline border-border overflow-hidden shrink-0"
-                  role="radiogroup"
-                  aria-label="Currency"
-                >
-                  {(["XLM", "USDC"] as Asset[]).map((a) => (
-                    <button
-                      key={a}
-                      role="radio"
-                      aria-checked={asset === a}
-                      onClick={() => setAsset(a)}
-                      className={cn(
-                        "px-3 font-mono text-xs",
-                        asset === a
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {a}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <input
+                id="sell-price"
+                value={price}
+                onChange={(e) =>
+                  setPrice(e.target.value.replace(",", ".").trim())
+                }
+                placeholder={COPY.pricePlaceholder}
+                inputMode="decimal"
+                className={cn(input, "tabular max-w-48 text-lg")}
+                aria-invalid={price !== "" && !priceReady}
+              />
               {price !== "" && !priceReady && (
-                <p className="mt-1.5 text-xs text-destructive">
-                  Enter a number above zero, like 0.5 or 2.
+                <p className="mt-1.5 text-sm text-destructive">
+                  {COPY.priceInvalid}
                 </p>
               )}
-              {asset === "USDC" && <UsdcSetup compact />}
             </div>
 
-            <div>
-              <span className={label}>one payment unlocks it for</span>
+            <fieldset>
+              <legend className={label}>{COPY.currencyLabel}</legend>
+              <div className="flex flex-wrap gap-2" role="radiogroup">
+                {(["USDC", "XLM"] as Asset[]).map((a) => (
+                  <button
+                    key={a}
+                    role="radio"
+                    aria-checked={asset === a}
+                    onClick={() => setAsset(a)}
+                    className={cn(
+                      "rounded-pill border px-4 py-2 text-sm",
+                      asset === a
+                        ? "border-foreground bg-primary font-bold text-primary-foreground"
+                        : "border-border hover:border-foreground",
+                    )}
+                  >
+                    {assetLabel(a)}
+                  </button>
+                ))}
+              </div>
+              {asset === "USDC" && <UsdcSetup compact />}
+            </fieldset>
+
+            <fieldset>
+              <legend className={label}>{COPY.accessLabel}</legend>
               <div className="flex flex-wrap gap-2" role="radiogroup">
                 {ACCESS_PRESETS.map((p) => (
                   <button
@@ -403,41 +383,41 @@ export function SellWizard() {
                     aria-checked={accessSeconds === p.seconds}
                     onClick={() => setAccessSeconds(p.seconds)}
                     className={cn(
-                      "px-3 py-1.5 rounded-pill border-hairline text-xs transition-colors",
+                      "rounded-pill border px-4 py-2 text-sm",
                       accessSeconds === p.seconds
-                        ? "bg-primary/15 border-primary text-primary"
-                        : "border-border text-muted-foreground hover:text-foreground",
+                        ? "border-foreground bg-primary font-bold text-primary-foreground"
+                        : "border-border hover:border-foreground",
                     )}
                   >
                     {p.label}
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             {priceReady && (
-              <div className="rounded-md bg-background border-hairline border-border p-4 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Buyer pays</span>
-                  <span className="font-mono">
+              <dl className="tabular rounded-[10px] border border-border p-4">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{COPY.buyerPays}</dt>
+                  <dd>
                     {price} {asset}
-                  </span>
+                  </dd>
                 </div>
-                <div className="flex justify-between mt-1">
-                  <span className="text-muted-foreground">
-                    blockbot fee ({PLATFORM_FEE_PERCENT}%)
-                  </span>
-                  <span className="font-mono text-muted-foreground">
+                <div className="mt-1 flex justify-between gap-4">
+                  <dt className="text-muted-foreground">
+                    {COPY.fee} ({PLATFORM_FEE_PERCENT}%)
+                  </dt>
+                  <dd className="text-muted-foreground">
                     − {feeAmount(price.trim(), PLATFORM_FEE_PERCENT)} {asset}
-                  </span>
+                  </dd>
                 </div>
-                <div className="flex justify-between mt-2 pt-2 border-t-hairline border-border font-medium">
-                  <span>You get</span>
-                  <span className="font-mono text-primary">
+                <div className="mt-2 flex justify-between gap-4 border-t border-border pt-2 font-bold">
+                  <dt>{COPY.youGet}</dt>
+                  <dd>
                     {share} {asset}
-                  </span>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             )}
           </div>
         )}
@@ -447,83 +427,80 @@ export function SellWizard() {
         )}
 
         {formError && (
-          <p role="alert" className="mt-6 text-sm text-destructive">
+          <p role="alert" className="mt-6 text-destructive">
             {formError}
           </p>
         )}
 
         {step < 2 && (
-          <div className="mt-8 flex items-center justify-between gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             {step > 0 ? (
               <button className={ghostButton} onClick={() => setStep(0)}>
-                <ArrowLeft className="h-4 w-4" /> Back
+                <ArrowLeft className="size-4" /> {COPY.back}
               </button>
             ) : (
               <span />
             )}
-            {step === 0 ? (
-              <button
-                className={primaryButton}
-                disabled={!contentReady}
-                onClick={() => setStep(1)}
-              >
-                Next: set a price <ArrowRight className="h-4 w-4" />
-              </button>
-            ) : (
-              <button
-                className={primaryButton}
-                disabled={!priceReady || create.isPending}
-                onClick={() => void submit()}
-              >
-                {create.isPending && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                )}
-                Create my link
-              </button>
-            )}
+            <div className="flex flex-col items-end gap-1.5">
+              {step === 0 ? (
+                <button
+                  className={primaryButton}
+                  disabled={!contentReady}
+                  aria-describedby={blocker ? "sell-blocker" : undefined}
+                  onClick={() => setStep(1)}
+                >
+                  {COPY.next}
+                </button>
+              ) : (
+                <button
+                  className={primaryButton}
+                  disabled={!priceReady || create.isPending}
+                  aria-describedby={blocker ? "sell-blocker" : undefined}
+                  onClick={() => void submit()}
+                >
+                  {create.isPending && (
+                    <Loader2 className="size-4 animate-spin" />
+                  )}
+                  {COPY.create}
+                </button>
+              )}
+              {blocker && (
+                <p id="sell-blocker" className="text-sm text-muted-foreground">
+                  {blocker}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       <aside className="space-y-4">
-        <div className="bg-card border-hairline border-border rounded-card p-5 text-sm">
-          <h3 className="font-display font-semibold mb-3">How it works</h3>
-          <ol className="space-y-3 text-muted-foreground list-decimal pl-4">
-            <li>Share your link anywhere: social media, email, a chat.</li>
-            <li>
-              Buyers pay with the Freighter wallet. AI agents can pay it too.
-            </li>
-            <li>
-              Money collects in your own payment contract. Withdraw it to your
-              wallet from the{" "}
-              <Link href="/dashboard" className="text-primary underline">
-                dashboard
-              </Link>
-              .
-            </li>
+        <div className={cn(card, "p-5")}>
+          <DisplayNameField />
+        </div>
+        <div className={cn(card, "p-5")}>
+          <h3 className="mb-3 font-bold">{COPY.howTitle}</h3>
+          <ol className="list-decimal space-y-3 pl-4 text-muted-foreground">
+            {COPY.how.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
           </ol>
         </div>
-        <div className="bg-card border-hairline border-border rounded-card p-5 text-xs text-muted-foreground">
+        <p className="px-1 text-sm text-muted-foreground">
           {account.isPending ? (
             <span className="inline-flex items-center gap-2">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Setting up your
-              payment contract…
+              <Loader2 className="size-4 animate-spin" /> {COPY.accountLoading}
             </span>
           ) : account.isError ? (
             <span className="text-destructive">
               {account.error instanceof Error
                 ? account.error.message
-                : "Couldn't load your account."}
+                : "Couldn't load your account. Refresh the page to try again."}
             </span>
           ) : (
-            <span>
-              Your payment contract is ready. It sends{" "}
-              {100 - PLATFORM_FEE_PERCENT}% of every sale to you and{" "}
-              {PLATFORM_FEE_PERCENT}% to blockbot. No one can change that,
-              including us.
-            </span>
+            COPY.accountReady
           )}
-        </div>
+        </p>
       </aside>
     </div>
   );

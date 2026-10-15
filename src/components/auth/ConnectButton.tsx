@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { LogOut, Copy, Check } from "lucide-react";
-import { truncateAddress } from "@/lib/format";
+import { shortAddress } from "@/lib/sellerFormat";
 
 export const ConnectButton = () => {
   const { isLoading, data } = useFreighterAccount();
@@ -52,9 +52,7 @@ export const ConnectButton = () => {
               <span aria-hidden className="size-2 rounded-full bg-ok" />
               <span>
                 Your wallet:{" "}
-                <span className="font-mono">
-                  {truncateAddress(data.address)}
-                </span>
+                <span className="font-mono">{shortAddress(data.address)}</span>
               </span>
             </Button>
           </DialogTrigger>
