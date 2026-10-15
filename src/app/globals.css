@@ -95,6 +95,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  input,
+  textarea {
+    caret-color: var(--color-ink);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
   ::selection {
     background: var(--color-sun);
     color: var(--color-ink);
@@ -150,14 +159,42 @@
   }
 }
 
-/* Press feedback for buttons. */
+/* Home hero sequence. The finished card is the base state; the keyframes only
+   bring each part in from hidden, and only when motion is allowed. */
+.hero-reveal {
+  animation-fill-mode: both;
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes hero-sale {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Press feedback for buttons. */
   .press {
-    transition: transform 100ms ease-out;
+    transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .press:active {
     transform: scale(0.97);
+  }
+
+  .hero-reveal {
+    animation: hero-reveal 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  .hero-reveal.hero-sale {
+    animation-name: hero-sale;
   }
 }
 

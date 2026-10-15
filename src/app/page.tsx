@@ -1,8 +1,25 @@
-﻿// Temporary placeholder; the creator home page lands in the next commit.
+﻿import { Hero } from "@/components/landing/Hero";
+import {
+  BuyerPreview,
+  DevelopersTeaser,
+  ExamplesShelf,
+  Faq,
+  FinalCta,
+  HowItWorks,
+  WebsitePaywallSoon,
+} from "@/components/landing/HomeSections";
+
 export default function Home() {
   return (
-    <main className="container mx-auto px-4 py-24">
-      <h1 className="font-display text-5xl">Paylight</h1>
+    <main>
+      <Hero />
+      <ExamplesShelf />
+      <HowItWorks />
+      <BuyerPreview />
+      <WebsitePaywallSoon />
+      <DevelopersTeaser />
+      <Faq />
+      <FinalCta />
     </main>
   );
 }
