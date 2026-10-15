@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -14,6 +14,7 @@ import {
   Type,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type Asset, type SellerLink } from "@/lib/linksApi";
 import { truncateAddress } from "@/lib/format";
@@ -37,6 +38,20 @@ const KIND_ICON = {
   url: Link2,
 } as const;
 
+const TABS = ["links", "sales", "withdrawals"] as const;
+type Tab = (typeof TABS)[number];
+const isTab = (v: unknown): v is Tab => TABS.includes(v as Tab);
+const tabTrigger = "flex-none px-3 py-1.5";
+
+function TabCount({ n }: { n?: number }) {
+  if (n === undefined) return null;
+  return (
+    <span className="rounded-full bg-muted px-1.5 font-mono text-[11px] text-muted-foreground">
+      {n}
+    </span>
+  );
+}
+
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Something went wrong.";
 }
@@ -46,6 +61,22 @@ export function SellerDashboard() {
   const links = useSellerLinks();
   const earnings = useEarnings();
   const withdraw = useWithdraw();
+  const [tab, setTab] = useState<Tab>("links");
+
+  // The open tab lives in ?tab= so it survives a reload and can be linked.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isTab(t)) setTab(t);
+  }, []);
+
+  function selectTab(value: string) {
+    if (!isTab(value)) return;
+    setTab(value);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", value);
+    window.history.replaceState(null, "", url);
+  }
   const [withdrawResult, setWithdrawResult] = useState<string | null>(null);
   const [withdrawTx, setWithdrawTx] = useState<string | null>(null);
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
@@ -192,10 +223,22 @@ export function SellerDashboard() {
         </div>
       </div>
 
-      {/* Links */}
-      <section>
-        <div className="flex items-end justify-between mb-3">
-          <h2 className="font-display font-bold text-xl">Your links</h2>
+      <Tabs value={tab} onValueChange={selectTab} className="gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TabsList className="h-auto max-w-full overflow-x-auto">
+            <TabsTrigger value="links" className={tabTrigger}>
+              My links
+              <TabCount n={links.data?.length} />
+            </TabsTrigger>
+            <TabsTrigger value="sales" className={tabTrigger}>
+              Sales
+              <TabCount n={totals?.count} />
+            </TabsTrigger>
+            <TabsTrigger value="withdrawals" className={tabTrigger}>
+              Withdrawals
+              <TabCount n={earnings.data?.withdrawals?.length} />
+            </TabsTrigger>
+          </TabsList>
           <Link
             href="/sell"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground font-display font-medium text-sm hover:bg-primary/90"
@@ -203,121 +246,121 @@ export function SellerDashboard() {
             <Plus className="h-4 w-4" /> New link
           </Link>
         </div>
-        {links.isPending ? (
-          <div className={cn(card, "p-6")}>
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          </div>
-        ) : links.isError ? (
-          <div
-            className={cn(card, "p-6 text-sm text-destructive")}
-            role="alert"
-          >
-            {errorMessage(links.error)}
-          </div>
-        ) : links.data.length === 0 ? (
-          <div className={cn(card, "p-8 text-center")}>
-            <p className="text-sm text-muted-foreground">
-              You haven&apos;t created any links yet.
-            </p>
-            <Link
-              href="/sell"
-              className="mt-4 inline-flex items-center gap-1.5 text-primary underline text-sm"
+
+        <TabsContent value="links">
+          {links.isPending ? (
+            <div className={cn(card, "p-6")}>
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : links.isError ? (
+            <div
+              className={cn(card, "p-6 text-sm text-destructive")}
+              role="alert"
             >
-              Create your first link
-            </Link>
-          </div>
-        ) : (
-          <ul className={cn(card, "divide-y divide-border")}>
-            {links.data.map((l) => (
-              <LinkRow key={l.id} link={l} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Payments */}
-      <section>
-        <h2 className="font-display font-bold text-xl mb-3">Recent sales</h2>
-        {earnings.data && earnings.data.payments.length > 0 ? (
-          <ul className={cn(card, "divide-y divide-border")}>
-            {earnings.data.payments.map((p) => (
-              <li
-                key={p.txHash}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+              {errorMessage(links.error)}
+            </div>
+          ) : links.data.length === 0 ? (
+            <div className={cn(card, "p-8 text-center")}>
+              <p className="text-sm text-muted-foreground">
+                You haven&apos;t created any links yet.
+              </p>
+              <Link
+                href="/sell"
+                className="mt-4 inline-flex items-center gap-1.5 text-primary underline text-sm"
               >
-                <div className="min-w-0">
-                  <div className="truncate">
-                    {p.linkTitle ?? "Deleted link"}
-                  </div>
-                  <div className="font-mono text-[11px] text-tertiary">
-                    {formatWhen(p.createdAt)}
-                    {p.payer && ` · from ${truncateAddress(p.payer)}`}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-primary">
-                    +{p.amount} {p.asset}
-                  </span>
-                  <a
-                    href={explorerTxUrl(p.txHash)}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="View payment on Stellar Expert"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
-            No sales yet. Share your links and sales show up here.
-          </div>
-        )}
-      </section>
+                Create your first link
+              </Link>
+            </div>
+          ) : (
+            <ul className={cn(card, "divide-y divide-border")}>
+              {links.data.map((l) => (
+                <LinkRow key={l.id} link={l} />
+              ))}
+            </ul>
+          )}
+        </TabsContent>
 
-      {/* Withdrawals */}
-      <section>
-        <h2 className="font-display font-bold text-xl mb-3">Withdrawals</h2>
-        {earnings.data?.withdrawals && earnings.data.withdrawals.length > 0 ? (
-          <ul className={cn(card, "divide-y divide-border")}>
-            {earnings.data.withdrawals.map((w) => (
-              <li
-                key={w.txHash}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
-              >
-                <div className="min-w-0">
-                  <div>Sent to your wallet</div>
-                  <div className="font-mono text-[11px] text-tertiary">
-                    {formatWhen(w.createdAt)} · blockbot fee {w.fee} {w.asset}
+        <TabsContent value="sales">
+          {earnings.data && earnings.data.payments.length > 0 ? (
+            <ul className={cn(card, "divide-y divide-border")}>
+              {earnings.data.payments.map((p) => (
+                <li
+                  key={p.txHash}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate">
+                      {p.linkTitle ?? "Deleted link"}
+                    </div>
+                    <div className="font-mono text-[11px] text-tertiary">
+                      {formatWhen(p.createdAt)}
+                      {p.payer && ` · from ${truncateAddress(p.payer)}`}
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-mono">
-                    {w.toSeller} {w.asset}
-                  </span>
-                  <a
-                    href={explorerTxUrl(w.txHash)}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="View withdrawal on Stellar Expert"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
-            No withdrawals yet. When you withdraw, each payout shows up here
-            with a link to the transaction.
-          </div>
-        )}
-      </section>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-primary">
+                      +{p.amount} {p.asset}
+                    </span>
+                    <a
+                      href={explorerTxUrl(p.txHash)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="View payment on Stellar Expert"
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
+              No sales yet. Share your links and sales show up here.
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="withdrawals">
+          {earnings.data?.withdrawals &&
+          earnings.data.withdrawals.length > 0 ? (
+            <ul className={cn(card, "divide-y divide-border")}>
+              {earnings.data.withdrawals.map((w) => (
+                <li
+                  key={w.txHash}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div>Sent to your wallet</div>
+                    <div className="font-mono text-[11px] text-tertiary">
+                      {formatWhen(w.createdAt)} · blockbot fee {w.fee} {w.asset}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono">
+                      {w.toSeller} {w.asset}
+                    </span>
+                    <a
+                      href={explorerTxUrl(w.txHash)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="View withdrawal on Stellar Expert"
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
+              No withdrawals yet. When you withdraw, each payout shows up here
+              with a link to the transaction.
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
