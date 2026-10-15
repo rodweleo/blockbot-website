@@ -80,6 +80,9 @@ export const SELLER_COPY = {
   app: {
     newLink: "New link",
     testMode: "Test mode: no real money moves",
+    testModeShort: "Test mode",
+    sellerApp: "Seller app",
+    walletOnStellar: "View wallet on Stellar",
     backToSite: "Back to Paylight.com",
     disconnect: "Disconnect",
     openMenu: "Open menu",
@@ -91,7 +94,8 @@ export const SELLER_COPY = {
     latestSales: "Latest sales",
     seeAllSales: "See all sales",
     linksTitle: "My links",
-    linksLead: "Everything you sell. Copy a link, open it as a buyer, or remove it.",
+    linksLead:
+      "Everything you sell. Copy a link, open it as a buyer, or remove it.",
     salesTitle: "Sales",
     salesLead: "Every payment, newest first, each with its transaction.",
     withdrawalsTitle: "Withdrawals",

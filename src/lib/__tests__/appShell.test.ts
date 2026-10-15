@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   APP_NAV,
+  SIDEBAR_ACCOUNT_LINKS,
   isAppRoute,
   legacyDashboardHref,
 } from "@/components/navigation/links";
@@ -14,6 +15,13 @@ describe("app navigation", () => {
       ["/app/sales", "Sales"],
       ["/app/withdrawals", "Withdrawals"],
       ["/app/shop", "My shop"],
+    ]);
+  });
+
+  it("puts account links in the sidebar footer menu", () => {
+    expect(SIDEBAR_ACCOUNT_LINKS).toEqual([
+      { href: "/app/shop", label: "My shop" },
+      { href: "/", label: "Back to Paylight.com" },
     ]);
   });
 

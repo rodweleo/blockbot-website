@@ -21,6 +21,12 @@ export const APP_NAV: NavLink[] = [
   { href: "/app/shop", label: "My shop" },
 ];
 
+/** The app sidebar footer's account menu (plus copy, Stellar, Disconnect). */
+export const SIDEBAR_ACCOUNT_LINKS: NavLink[] = [
+  { href: "/app/shop", label: "My shop" },
+  { href: "/", label: "Back to Paylight.com" },
+];
+
 /** Inside the shop menu on the marketing site. */
 export const ACCOUNT_LINKS: NavLink[] = [
   { href: "/app", label: "Dashboard" },
