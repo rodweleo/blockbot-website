@@ -38,7 +38,7 @@ export default function DashboardPage() {
             <button
               onClick={() => void copyAddress()}
               aria-label={COPY.copyAddress}
-              className="rounded-md p-1 hover:text-foreground"
+              className="grid size-11 place-items-center rounded-full hover:bg-muted hover:text-foreground"
             >
               {copied ? (
                 <Check className="size-4" />

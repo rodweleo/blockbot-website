@@ -44,6 +44,15 @@ describe("Daylight tokens", () => {
     }
   });
 
+  it("never uses the sun as a text colour, even on older pages", () => {
+    const css = fs.readFileSync("src/app/globals.css", "utf8");
+    // Unlayered, so it beats Tailwind's generated text-accent utility.
+    const unlayered = css.replace(/@layer[^{]*\{[\s\S]*?\n\}/g, "");
+    expect(unlayered).toMatch(
+      /\.text-accent[^{]*\{\s*color:\s*var\(--color-ink\)/,
+    );
+  });
+
   it("drops the old broken and noisy styles", () => {
     const css = fs.readFileSync("src/app/globals.css", "utf8");
     expect(css).not.toMatch(/hsl\(var\(/);

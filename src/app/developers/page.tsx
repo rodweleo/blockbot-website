@@ -93,7 +93,7 @@ export default function DevelopersPage() {
                 Step {i + 1}
               </span>
               <h3 className="mt-1 text-lg font-bold">{s.title}</h3>
-              <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-muted p-4 font-mono text-[13px] leading-relaxed">
+              <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-muted p-4 font-mono text-sm leading-relaxed">
                 {s.code}
               </pre>
             </li>
@@ -126,7 +126,7 @@ export default function DevelopersPage() {
           ].map(([title, diagram]) => (
             <figure key={title} className={card}>
               <figcaption className="font-bold">{title}</figcaption>
-              <pre className="mt-4 overflow-x-auto font-mono text-[13px] leading-[1.8] text-muted-foreground">
+              <pre className="mt-4 overflow-x-auto font-mono text-sm leading-[1.8] text-muted-foreground">
                 {diagram}
               </pre>
             </figure>

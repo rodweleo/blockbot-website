@@ -155,8 +155,17 @@
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: var(--color-border);
-    border-radius: 3px;
+    border-radius: 999px;
   }
+}
+
+/* Older pages use text-accent for links and highlights. The sun is a fill,
+   never a text colour, so text-accent reads as ink. Unlayered on purpose so
+   it beats the generated utility. */
+.text-accent,
+.hover\:text-accent:hover,
+.group:hover .group-hover\:text-accent {
+  color: var(--color-ink);
 }
 
 /* Home hero sequence. The finished card is the base state; the keyframes only

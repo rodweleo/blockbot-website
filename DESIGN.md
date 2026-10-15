@@ -39,6 +39,7 @@ typography:
     fontSize: "0.875rem"
     lineHeight: 1.4
 rounded:
+  highlight: "6px"
   input: "10px"
   card: "14px"
   pill: "999px"
@@ -128,7 +129,8 @@ Mostly flat with tonal layering: Paper White cards on Warm Daylight, separated b
 
 ## Shapes
 
-- Pills (999px) for buttons and price chips.
+- Pills (999px) for buttons, price chips and scrollbar thumbs.
+- The sun highlight behind a headline word has 6px corners.
 - Cards 14px, inputs 10px.
 - Borders are 1px or 1.5px Sand Line, or Deep Ink on emphasised cards.
 
