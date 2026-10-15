@@ -1,29 +1,15 @@
-export const StatCard = ({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string | number;
-  icon: any;
-}) => (
-  <div className="bg-card border border-border rounded-[12px] p-6 md:p-8">
-    <div className="flex items-start justify-between mb-4">
-      <div>
-        <p
-          className="text-xs text-muted-foreground uppercase tracking-wider mb-2"
-          style={{ fontFamily: "'DM Mono', monospace" }}
-        >
-          {label}
-        </p>
-        <p
-          className="text-3xl md:text-4xl font-bold text-foreground"
-          style={{ fontFamily: "'Syne', sans-serif" }}
-        >
-          {value}
-        </p>
-      </div>
-      <Icon className="w-8 h-8 text-accent" />
+import type { StatCardData } from "@/lib/statsView";
+
+/** One total in the /stats row: shown value first, label under it. */
+export function StatCard({ label, value }: StatCardData) {
+  return (
+    <div className="flex min-w-0 flex-col-reverse border-t-[1.5px] border-foreground pt-4">
+      <dt className="mt-1 text-sm font-semibold text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="tabular truncate font-display text-4xl" title={value}>
+        {value}
+      </dd>
     </div>
-  </div>
-);
+  );
+}
