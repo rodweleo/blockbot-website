@@ -1,0 +1,11 @@
+{
+  "bg": "#FFFBF0",
+  "ink": "#13203F",
+  "sun": "#FFC93C",
+  "muted": "#5A6478",
+  "surface": "#FFFFFF",
+  "line": "#EFE6CF",
+  "ok": "#145A32",
+  "okBg": "#E6F6EC",
+  "err": "#B42318"
+}
