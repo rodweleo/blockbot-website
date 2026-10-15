@@ -49,6 +49,22 @@ describe("shop menu", () => {
   });
 });
 
+describe("withdraw sheet", () => {
+  it("opens with a short fade and grow, and only fades with reduced motion", () => {
+    const source = css();
+    const pop =
+      source.match(/@keyframes sheet-pop\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(pop).toMatch(/opacity:\s*0/);
+    // `scale`, not `transform`, so it composes with the dialog's centring.
+    expect(pop).toMatch(/scale:\s*0\.97/);
+    expect(pop).not.toMatch(/transform/);
+    expect(source).toMatch(
+      /\.sheet-pop\[data-state="open"\]\s*\{\s*animation:\s*sheet-pop 200ms cubic-bezier\(0\.23, 1, 0\.32, 1\)/,
+    );
+    expect(reduceBlock(source)).toMatch(/\.sheet-pop[^{]*\{[^}]*fade-in/);
+  });
+});
+
 describe("transitions", () => {
   const files = [
     "src/components/ui/button.tsx",

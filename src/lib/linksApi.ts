@@ -48,6 +48,21 @@ export interface PublicStats {
   asOf: string;
 }
 
+/** Dollars per token from GET /api/prices (display only); null if unknown. */
+export interface TokenPrices {
+  XLM: string | null;
+  USDC: string;
+  asOf: string;
+}
+
+/** One currency paid out by a withdrawal. */
+export interface WithdrawalResult {
+  asset: Asset;
+  seller: string;
+  fee: string;
+  txHash: string;
+}
+
 export interface SellerWithdrawal {
   txHash: string;
   asset: Asset;
@@ -169,6 +184,11 @@ export function createLinksApi(
         json: input,
       }),
     stats: () => call<PublicStats>("/api/stats", { auth: false }),
+    prices: () => call<TokenPrices>("/api/prices", { auth: false }),
+    withdrawAll: () =>
+      call<{ results: WithdrawalResult[] }>("/api/withdraw", {
+        json: { asset: "ALL" },
+      }).then((r) => r.results),
     listLinks: () =>
       call<{ links: SellerLink[] }>("/api/links").then((r) => r.links),
     createLink(input: CreateLinkInput) {

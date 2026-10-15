@@ -8,7 +8,12 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { useWallet } from "@/contexts/WalletContext";
-import { ApiError, type Asset, type CreateLinkInput } from "@/lib/linksApi";
+import {
+  ApiError,
+  type Asset,
+  type CreateLinkInput,
+  type WithdrawalResult,
+} from "@/lib/linksApi";
 import { APP_NETWORK } from "@/lib/stellarWallet";
 import { addUsdcTrustline } from "@/lib/trustline";
 
@@ -99,6 +104,32 @@ export function useAddUsdc() {
     mutationFn: () => {
       if (!address) throw new Error("Connect your wallet first.");
       return addUsdcTrustline(address, APP_NETWORK);
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] }),
+  });
+}
+
+/** Dollars per token, for the balance card's "≈ $" (public, refreshed each minute). */
+export function usePrices() {
+  const { api } = useWallet();
+  return useQuery({
+    queryKey: ["prices"],
+    queryFn: () => api.prices(),
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+}
+
+/** One currency, or "ALL": always resolves to the list of payouts made. */
+export function useWithdrawOption() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (option: Asset | "ALL"): Promise<WithdrawalResult[]> => {
+      if (option === "ALL") return api.withdrawAll();
+      const r = await api.withdraw(option);
+      return r.seller === "0" && r.fee === "0" ? [] : [{ asset: option, ...r }];
     },
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] }),

@@ -143,6 +143,17 @@ Mostly flat with tonal layering: Paper White cards on Warm Daylight, separated b
 - **Press:** scale to 0.97 for about 100ms. No hover animation beyond a colour shift.
 - **Focus:** a 2px Deep Ink outline, offset 2px, with a 5px Sun Halo ring.
 
+### Balance card ("Passbook")
+
+- The one deep-ink surface on app pages: the dashboard balance. Ink background, `ink-muted` (#B9C2D6, ~9:1) secondary text, `ink-line` dividers, 20px corners and an ink-tinted lift `0 12px 28px rgba(19,32,63,.18)`.
+- **The deliberate exception to "operate gets the ink":** money is the hero here, so its one Withdraw button is a Sunlight pill.
+- It shows "Your balance" as ≈ dollars (live XLM price; hidden if unknown), a share bar by dollar value in the token colours (USDC #3E73C4, XLM Warm Daylight), and one row per token with its real logo (cryptocurrency-icons, CC0).
+- Withdraw opens a centred sheet: choose (Everything / per currency), review (balance, fee, you receive, to), then Withdrawn with transaction links. It pays out the whole balance of what you pick.
+
+### Menus
+
+The shop menu grows from its button (`--radix-dropdown-menu-content-transform-origin`, 150ms) with an ink-tinted lift `0 8px 24px rgba(19,32,63,.12)`.
+
 ### Cards / Containers
 
 Paper White, 14px corners, a Sand Line border, no soft grey shadows.

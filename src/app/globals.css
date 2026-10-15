@@ -8,6 +8,9 @@
   --color-background: #FFFBF0;
   --color-foreground: #13203F;
   --color-ink: #13203F;
+  /* Secondary text on ink (the balance card): ~9:1 on #13203F. */
+  --color-ink-muted: #B9C2D6;
+  --color-ink-line: rgb(255 251 240 / 0.15);
   --color-sun: #FFC93C;
   --color-sun-halo: #FFE9A8;
   --color-sun-wash: #FFF4D1;
@@ -213,6 +216,15 @@
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
 }
 
+/* Withdraw sheet (a centred dialog). Animates `scale`, not `transform`, so it
+   composes with the dialog's translate centring. */
+@keyframes sheet-pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Press feedback for buttons. */
   .press {
@@ -234,6 +246,10 @@
   .menu-pop[data-state="open"] {
     animation: menu-pop 150ms cubic-bezier(0.23, 1, 0.32, 1);
   }
+
+  .sheet-pop[data-state="open"] {
+    animation: sheet-pop 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
 }
 
 /* Gentler, not zero: movement goes, fades and loading spinners stay (a frozen
@@ -245,7 +261,8 @@
     animation: hero-fade 200ms ease-out both;
   }
 
-  .menu-pop[data-state="open"] {
+  .menu-pop[data-state="open"],
+  .sheet-pop[data-state="open"] {
     animation: fade-in 150ms ease-out;
   }
 }

@@ -122,6 +122,29 @@ describe("createLinksApi", () => {
     expect(new Headers(init?.headers).get("Authorization")).toBeNull();
   });
 
+  it("reads token prices without the session", async () => {
+    const body = { XLM: "0.27", USDC: "1", asOf: "2026-10-15T10:00:00.000Z" };
+    const fetchImpl = fakeFetch(200, body);
+    const api = createLinksApi("https://api.test", () => "tok", fetchImpl);
+    await expect(api.prices()).resolves.toEqual(body);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("https://api.test/api/prices");
+    expect(new Headers(init?.headers).get("Authorization")).toBeNull();
+  });
+
+  it("withdraws everything in one call", async () => {
+    const results = [
+      { asset: "USDC", seller: "10.8", fee: "1.2", txHash: "e" },
+      { asset: "XLM", seller: "0.9", fee: "0.1", txHash: "d" },
+    ];
+    const fetchImpl = fakeFetch(200, { results });
+    const api = createLinksApi("https://api.test", () => "t", fetchImpl);
+    await expect(api.withdrawAll()).resolves.toEqual(results);
+    expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toEqual({
+      asset: "ALL",
+    });
+  });
+
   it("deletes and withdraws", async () => {
     const del = fakeFetch(204, undefined);
     await createLinksApi("https://api.test", () => "t", del).deleteLink("abc");

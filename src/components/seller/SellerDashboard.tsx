@@ -16,22 +16,12 @@ import {
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useWallet } from "@/contexts/WalletContext";
-import { ApiError, type Asset, type SellerLink } from "@/lib/linksApi";
+import { ApiError, type SellerLink } from "@/lib/linksApi";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
-import {
-  formatAccess,
-  formatWhen,
-  shortAddress,
-  withdrawLabel,
-} from "@/lib/sellerFormat";
+import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
-import {
-  useDeleteLink,
-  useEarnings,
-  useSellerLinks,
-  useWithdraw,
-} from "./useSeller";
-import { UsdcSetup } from "./UsdcSetup";
+import { useDeleteLink, useEarnings, useSellerLinks } from "./useSeller";
+import { BalanceCard } from "./BalanceCard";
 
 const COPY = SELLER_COPY.dashboard;
 const card = "rounded-card border border-border bg-card";
@@ -64,10 +54,8 @@ function errorMessage(e: unknown) {
 }
 
 export function SellerDashboard() {
-  const wallet = useWallet();
   const links = useSellerLinks();
   const earnings = useEarnings();
-  const withdraw = useWithdraw();
   const [tab, setTab] = useState<Tab>("links");
 
   // The open tab lives in ?tab= so it survives a reload and can be linked.
@@ -84,117 +72,14 @@ export function SellerDashboard() {
     url.searchParams.set("tab", value);
     window.history.replaceState(null, "", url);
   }
-  const [withdrawResult, setWithdrawResult] = useState<string | null>(null);
-  const [withdrawTx, setWithdrawTx] = useState<string | null>(null);
-  const [withdrawError, setWithdrawError] = useState<string | null>(null);
-
-  async function doWithdraw(asset: Asset) {
-    setWithdrawResult(null);
-    setWithdrawTx(null);
-    setWithdrawError(null);
-    try {
-      const r = await withdraw.mutateAsync(asset);
-      if (r.seller === "0" && r.fee === "0") {
-        setWithdrawResult(`There was no ${asset} to withdraw.`);
-      } else {
-        setWithdrawResult(
-          `Withdrawn: ${r.seller} ${asset} sent to your wallet (Paylight fee ${r.fee} ${asset}).`,
-        );
-        setWithdrawTx(r.txHash);
-      }
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) wallet.signOut();
-      else setWithdrawError(errorMessage(e));
-    }
-  }
-
-  const available = earnings.data?.available;
   const totals = earnings.data?.totals;
 
   return (
     <div className="space-y-8">
       <div className="grid gap-4 md:grid-cols-3">
-        <section
-          aria-labelledby="ready-title"
-          className={cn(card, "p-5 sm:p-6 md:col-span-2")}
-        >
-          <h2 id="ready-title" className={sectionLabel}>
-            {COPY.readyToWithdraw}
-          </h2>
-          {earnings.isPending ? (
-            <Loader2 className="mt-4 size-5 animate-spin text-muted-foreground" />
-          ) : earnings.isError ? (
-            <p role="alert" className="mt-3 text-destructive">
-              {errorMessage(earnings.error)}
-            </p>
-          ) : (
-            <>
-              <div className="mt-3 flex flex-wrap gap-x-10 gap-y-5">
-                {(["USDC", "XLM"] as Asset[]).map((asset) => {
-                  const amount = available?.[asset];
-                  const blocked = earnings.data?.canReceive?.[asset] === false;
-                  const hasFunds = !!amount && amount !== "0" && !blocked;
-                  return (
-                    <div key={asset} className="space-y-2">
-                      <div className="tabular font-display text-4xl">
-                        {amount ?? "—"}{" "}
-                        <span className="text-lg text-muted-foreground">
-                          {asset}
-                        </span>
-                      </div>
-                      <button
-                        className={cn(
-                          "press inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-bold",
-                          hasFunds
-                            ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                            : "cursor-default border border-border text-muted-foreground",
-                        )}
-                        disabled={!hasFunds || withdraw.isPending}
-                        onClick={() => void doWithdraw(asset)}
-                      >
-                        {withdraw.isPending && withdraw.variables === asset && (
-                          <Loader2 className="size-4 animate-spin" />
-                        )}
-                        {hasFunds
-                          ? withdrawLabel(amount, asset)
-                          : COPY.nothingToWithdraw}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-              <UsdcSetup />
-              {available === null && (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {COPY.balanceUnavailable}
-                </p>
-              )}
-              <p className="mt-5 max-w-[62ch] text-sm text-muted-foreground">
-                {COPY.earningsNote}
-              </p>
-            </>
-          )}
-          {withdrawResult && (
-            <p role="status" className="mt-3 font-semibold text-ok">
-              {withdrawResult}{" "}
-              {withdrawTx && (
-                <a
-                  href={explorerTxUrl(withdrawTx)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  View transaction
-                </a>
-              )}
-            </p>
-          )}
-          {withdrawError && (
-            <p role="alert" className="mt-3 text-destructive">
-              {withdrawError}
-            </p>
-          )}
-        </section>
+        <div className="md:col-span-2">
+          <BalanceCard />
+        </div>
 
         <section className={cn(card, "space-y-4 p-5 sm:p-6")}>
           <div>
@@ -224,6 +109,7 @@ export function SellerDashboard() {
               <ExternalLink className="size-3.5" />
             </a>
           )}
+          <p className="text-sm text-muted-foreground">{COPY.earningsNote}</p>
         </section>
       </div>
 
