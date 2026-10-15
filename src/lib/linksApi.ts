@@ -30,11 +30,24 @@ export interface SellerPayment {
   createdAt: string;
 }
 
+export interface SellerWithdrawal {
+  txHash: string;
+  asset: Asset;
+  /** Sent to the seller's wallet. */
+  toSeller: string;
+  /** blockbot's fee. */
+  fee: string;
+  createdAt: string;
+}
+
 export interface Earnings {
   splitContract: string;
   available: Record<Asset, string> | null;
+  /** Can the wallet receive each asset? null: couldn't check right now. */
+  canReceive?: Record<Asset, boolean | null>;
   totals: { XLM: string; USDC: string; count: number };
   payments: SellerPayment[];
+  withdrawals?: SellerWithdrawal[];
 }
 
 export type CreateLinkInput = {
@@ -53,6 +66,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** Machine-readable reason, e.g. "needs_trustline". */
+    public code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -103,9 +118,11 @@ export function createLinksApi(
     if (res.status === 204) return undefined as T;
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      const { error, code } = data as { error?: string; code?: string };
       throw new ApiError(
-        (data as { error?: string }).error || `Request failed (${res.status})`,
+        error || `Request failed (${res.status})`,
         res.status,
+        code,
       );
     }
     return data as T;

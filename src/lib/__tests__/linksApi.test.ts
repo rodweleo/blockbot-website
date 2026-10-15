@@ -48,6 +48,16 @@ describe("createLinksApi", () => {
     expect(err).toMatchObject({ status: 400, message: "Invalid price" });
   });
 
+  it("keeps the server's error code", async () => {
+    const api = createLinksApi(
+      "https://api.test",
+      () => "t",
+      fakeFetch(409, { error: "Add USDC", code: "needs_trustline" }),
+    );
+    const err = await api.withdraw("USDC").catch((e) => e);
+    expect(err).toMatchObject({ status: 409, code: "needs_trustline" });
+  });
+
   it("gives a friendly message when the service is unreachable", async () => {
     const api = createLinksApi(
       "https://api.test",

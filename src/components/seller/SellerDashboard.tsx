@@ -25,6 +25,7 @@ import {
   useSellerLinks,
   useWithdraw,
 } from "./useSeller";
+import { UsdcSetup } from "./UsdcSetup";
 
 const card = "bg-card border-hairline border-border rounded-card";
 const smallButton =
@@ -91,7 +92,8 @@ export function SellerDashboard() {
               <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
                 {(["XLM", "USDC"] as Asset[]).map((asset) => {
                   const amount = available?.[asset];
-                  const hasFunds = !!amount && amount !== "0";
+                  const blocked = earnings.data?.canReceive?.[asset] === false;
+                  const hasFunds = !!amount && amount !== "0" && !blocked;
                   return (
                     <div key={asset} className="flex items-end gap-3">
                       <div>
@@ -121,6 +123,7 @@ export function SellerDashboard() {
                   );
                 })}
               </div>
+              <UsdcSetup />
               {available === null && (
                 <p className="mt-3 text-xs text-muted-foreground">
                   Couldn&apos;t read your balance right now. Try again in a
@@ -271,6 +274,47 @@ export function SellerDashboard() {
         ) : (
           <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
             No sales yet. Share your links and sales show up here.
+          </div>
+        )}
+      </section>
+
+      {/* Withdrawals */}
+      <section>
+        <h2 className="font-display font-bold text-xl mb-3">Withdrawals</h2>
+        {earnings.data?.withdrawals && earnings.data.withdrawals.length > 0 ? (
+          <ul className={cn(card, "divide-y divide-border")}>
+            {earnings.data.withdrawals.map((w) => (
+              <li
+                key={w.txHash}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
+              >
+                <div className="min-w-0">
+                  <div>Sent to your wallet</div>
+                  <div className="font-mono text-[11px] text-tertiary">
+                    {formatWhen(w.createdAt)} · blockbot fee {w.fee} {w.asset}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono">
+                    {w.toSeller} {w.asset}
+                  </span>
+                  <a
+                    href={explorerTxUrl(w.txHash)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="View withdrawal on Stellar Expert"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={cn(card, "p-6 text-sm text-muted-foreground")}>
+            No withdrawals yet. When you withdraw, each payout shows up here
+            with a link to the transaction.
           </div>
         )}
       </section>

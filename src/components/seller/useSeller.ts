@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-query";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type Asset, type CreateLinkInput } from "@/lib/linksApi";
+import { APP_NETWORK } from "@/lib/stellarWallet";
+import { addUsdcTrustline } from "@/lib/trustline";
 
 // React Query hooks for the seller pages. A 401 means the session ended:
 // drop it so SellerGate asks the seller to sign in again.
@@ -75,6 +77,20 @@ export function useDeleteLink() {
     mutationFn: (id: string) => api.deleteLink(id),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ["seller", address, "links"] }),
+  });
+}
+
+/** Adds a USDC trustline to the signed-in wallet (signed in Freighter). */
+export function useAddUsdc() {
+  const { address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => {
+      if (!address) throw new Error("Connect your wallet first.");
+      return addUsdcTrustline(address, APP_NETWORK);
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] }),
   });
 }
 

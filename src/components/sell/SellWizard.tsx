@@ -31,6 +31,7 @@ import {
   sellerShare,
 } from "@/lib/sellerFormat";
 import { useCreateLink, useSellerAccount } from "@/components/seller/useSeller";
+import { UsdcSetup } from "@/components/seller/UsdcSetup";
 import { LinkReady } from "./LinkReady";
 
 const STEPS = ["What you're selling", "Price", "Your link"];
@@ -389,12 +390,7 @@ export function SellWizard() {
                   Enter a number above zero, like 0.5 or 2.
                 </p>
               )}
-              {asset === "USDC" && (
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  To receive USDC, add USDC to your Freighter wallet first
-                  (Freighter → Manage assets → USDC).
-                </p>
-              )}
+              {asset === "USDC" && <UsdcSetup compact />}
             </div>
 
             <div>
