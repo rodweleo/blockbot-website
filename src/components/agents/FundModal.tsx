@@ -45,7 +45,7 @@ export function FundModal({
         </div>
 
         {phase === "done" ? (
-          <div className="text-center py-6 fade-up">
+          <div className="text-center py-6">
             <div className="grid place-items-center h-12 w-12 rounded-full bg-primary/15 mx-auto mb-4">
               <Check className="h-6 w-6 text-primary" />
             </div>

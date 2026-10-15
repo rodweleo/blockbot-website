@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { LogOut, Copy, Check } from "lucide-react";
+import { truncateAddress } from "@/lib/format";
 
 export const ConnectButton = () => {
   const { isLoading, data } = useFreighterAccount();
@@ -37,12 +38,24 @@ export const ConnectButton = () => {
 
   return (
     <div>
-      {mounted && !isLoading && data && data.address ? (
+      {!mounted || isLoading ? (
+        // Same footprint as the real button, so nothing flashes or shifts.
+        <span
+          aria-busy="true"
+          aria-label="Checking your wallet"
+          className="inline-block h-9 w-36 rounded-pill border border-border bg-card"
+        />
+      ) : data && data.address ? (
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">
-              <div className="size-2 rounded-full bg-green-500 animate-pulse" />
-              <span>{data.displayObject.displayName}</span>
+            <Button variant="outline" className="rounded-pill">
+              <span aria-hidden className="size-2 rounded-full bg-ok" />
+              <span>
+                Your wallet:{" "}
+                <span className="font-mono">
+                  {truncateAddress(data.address)}
+                </span>
+              </span>
             </Button>
           </DialogTrigger>
 
@@ -111,19 +124,20 @@ export const ConnectButton = () => {
             </div>
           </DialogContent>
         </Dialog>
-      ) : mounted && wallet.status === "no-freighter" ? (
-        <Button size="lg" variant="outline" asChild>
+      ) : wallet.status === "no-freighter" ? (
+        <Button variant="outline" className="rounded-pill" asChild>
           <a href={FREIGHTER_INSTALL_URL} target="_blank" rel="noreferrer">
-            Install Freighter
+            Get a Stellar wallet
           </a>
         </Button>
       ) : (
         <Button
-          size="lg"
+          variant="outline"
+          className="rounded-pill"
           onClick={() => void wallet.connect()}
           disabled={wallet.connecting}
         >
-          {wallet.connecting ? "Connecting…" : "Connect Wallet"}
+          {wallet.connecting ? "Connecting…" : "Connect wallet"}
         </Button>
       )}
     </div>

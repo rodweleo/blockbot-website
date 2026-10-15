@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import tokens from "@/styles/daylight-tokens.json";
 
@@ -23,5 +24,31 @@ describe("Daylight tokens", () => {
     expect(contrast(tokens.ink, tokens.sun)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens.err, tokens.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens.ok, tokens.okBg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("globals.css uses the shared token values", () => {
+    const css = fs.readFileSync("src/app/globals.css", "utf8");
+    const expected: Record<string, string> = {
+      "--color-background": tokens.bg,
+      "--color-foreground": tokens.ink,
+      "--color-sun": tokens.sun,
+      "--color-muted-foreground": tokens.muted,
+      "--color-card": tokens.surface,
+      "--color-border": tokens.line,
+      "--color-ok": tokens.ok,
+      "--color-ok-bg": tokens.okBg,
+      "--color-destructive": tokens.err,
+    };
+    for (const [name, hex] of Object.entries(expected)) {
+      expect(css).toMatch(new RegExp(`${name}:\\s*${hex};`, "i"));
+    }
+  });
+
+  it("drops the old broken and noisy styles", () => {
+    const css = fs.readFileSync("src/app/globals.css", "utf8");
+    expect(css).not.toMatch(/hsl\(var\(/);
+    expect(css).not.toMatch(/@import url\(/);
+    expect(css).toMatch(/prefers-reduced-motion:\s*reduce/);
+    expect(css).toMatch(/color-scheme:\s*light/);
   });
 });

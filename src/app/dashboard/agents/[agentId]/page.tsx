@@ -86,7 +86,7 @@ export default function DashboardAgentDetail() {
             <span
               className={cn(
                 "relative h-2 w-2 rounded-full",
-                agent.status === "running" && "bg-primary pulse-dot",
+                agent.status === "running" && "bg-primary",
                 agent.status === "stopped" && "bg-destructive",
                 agent.status === "low-balance" && "bg-warning",
               )}
