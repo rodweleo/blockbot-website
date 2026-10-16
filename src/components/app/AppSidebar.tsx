@@ -11,6 +11,7 @@ import {
   ChevronsUpDown,
   Copy,
   ExternalLink,
+  KeyRound,
   LayoutDashboard,
   Link2,
   LogIn,
@@ -54,6 +55,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/app/sales": Receipt,
   "/app/withdrawals": ArrowDownToLine,
   "/app/shop": Store,
+  "/app/developers": KeyRound,
   "/": ArrowLeft,
 };
 

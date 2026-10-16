@@ -76,6 +76,16 @@ export interface SellerWithdrawal {
   createdAt: string;
 }
 
+/** A seller API key as listed (never the key itself). */
+export interface ApiKeyInfo {
+  id: string;
+  name: string;
+  /** First characters, e.g. "pl_test_AbCd". */
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
 export interface Earnings {
   splitContract: string;
   available: Record<Asset, string> | null;
@@ -223,6 +233,13 @@ export function createLinksApi(
     deleteLink: (id: string) =>
       call<void>(`/api/links/${encodeURIComponent(id)}`, { method: "DELETE" }),
     earnings: () => call<Earnings>("/api/earnings"),
+    listKeys: () =>
+      call<{ keys: ApiKeyInfo[] }>("/api/keys").then((r) => r.keys),
+    /** The key itself comes back only here, once. */
+    createKey: (name: string) =>
+      call<{ key: string; info: ApiKeyInfo }>("/api/keys", { json: { name } }),
+    revokeKey: (id: string) =>
+      call<void>(`/api/keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
     withdraw: (asset: Asset) =>
       call<{ seller: string; fee: string; txHash: string }>("/api/withdraw", {
         json: { asset },

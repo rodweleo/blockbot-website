@@ -85,6 +85,37 @@ export function useDeleteLink() {
   });
 }
 
+export function useApiKeys() {
+  const { api, signedIn, address } = useWallet();
+  const q = useQuery({
+    queryKey: ["seller", address, "keys"],
+    queryFn: () => api.listKeys(),
+    enabled: signedIn,
+  });
+  useSignOutOn401(q);
+  return q;
+}
+
+export function useCreateKey() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => api.createKey(name),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "keys"] }),
+  });
+}
+
+export function useRevokeKey() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.revokeKey(id),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "keys"] }),
+  });
+}
+
 /** Sets or clears the seller's display name ("Sold by …"). */
 export function useUpdateMe() {
   const { api, address } = useWallet();

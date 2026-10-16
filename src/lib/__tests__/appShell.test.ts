@@ -15,6 +15,7 @@ describe("app navigation", () => {
       ["/app/sales", "Sales"],
       ["/app/withdrawals", "Withdrawals"],
       ["/app/shop", "My shop"],
+      ["/app/developers", "Developers"],
     ]);
   });
 

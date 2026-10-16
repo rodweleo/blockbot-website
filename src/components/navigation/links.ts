@@ -19,6 +19,7 @@ export const APP_NAV: NavLink[] = [
   { href: "/app/sales", label: "Sales" },
   { href: "/app/withdrawals", label: "Withdrawals" },
   { href: "/app/shop", label: "My shop" },
+  { href: "/app/developers", label: "Developers" },
 ];
 
 /** The app sidebar footer's account menu (plus copy, Stellar, Disconnect). */
