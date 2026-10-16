@@ -170,23 +170,24 @@ export const SELLER_COPY = {
   gate: {
     loading: "Checking your wallet…",
     slowWallet:
-      "Still looking for your wallet. Make sure Freighter is unlocked, then refresh the page.",
+      "Still looking for your wallet. Make sure it's unlocked, then refresh the page.",
     refresh: "Refresh",
-    installTitle: "Get a Stellar wallet",
-    installBody:
-      "Paylight pays you into a Stellar wallet, and you use it to sign in. We recommend Freighter, a free browser extension. No password to remember.",
-    installCta: "Get Freighter",
-    installedAlready: "Installed it already?",
-    checkAgain: "Check again",
-    connectTitle: "Connect your wallet",
-    connectBody: "Your earnings go straight to this wallet.",
-    connectCta: "Connect wallet",
+    connectTitle: "Sign in with your wallet",
+    connectBody:
+      "Paylight pays you into a Stellar wallet, and you use it to sign in. No password to remember.",
+    connectCta: "Choose your wallet",
+    noWallet:
+      "No wallet yet? The list shows free ones. On a phone, xBull works right in your browser.",
     testModeTitle: "Switch your wallet to Test network",
-    testModeBody:
-      "Paylight is in test mode, so no real money moves yet. In Freighter, open the network menu at the top and pick Test Net.",
+    testModeBody: "Paylight is in test mode, so no real money moves yet.",
     mainTitle: "Switch your wallet to Main network",
-    mainBody:
+    mainBody: "Paylight runs on Stellar's main network.",
+    freighterTest:
+      "In Freighter, open the network menu at the top and pick Test Net.",
+    freighterMain:
       "In Freighter, open the network menu at the top and pick Main Net.",
+    otherWallet: (name: string, test: boolean) =>
+      `In ${name}, switch to ${test ? "Test network" : "Main network"}.`,
     switched: "I've switched",
     signInTitle: "Sign in to sell",
     signInBody:

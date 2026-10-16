@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME } from "@/content/home";
 import { SELLER_COPY } from "@/content/seller";
+import { WALLET_COPY } from "@/content/wallet";
 
 /** Every string inside a content object, however deeply nested. */
 export function strings(value: unknown): string[] {
@@ -50,14 +51,28 @@ describe("seller page copy", () => {
       "No sales yet. Share your link where your audience hangs out: WhatsApp, Instagram, your class group.",
     );
     expect(SELLER_COPY.gate.slowWallet).toBe(
-      "Still looking for your wallet. Make sure Freighter is unlocked, then refresh the page.",
+      "Still looking for your wallet. Make sure it's unlocked, then refresh the page.",
     );
+  });
+
+  it("works with any wallet, and says what works on a phone", () => {
+    expect(SELLER_COPY.gate.connectCta).toBe("Choose your wallet");
+    expect(SELLER_COPY.gate.noWallet).toMatch(/phone/);
+    expect(SELLER_COPY.gate.otherWallet("xBull", true)).toBe(
+      "In xBull, switch to Test network.",
+    );
+    expect(SELLER_COPY.gate.testModeBody).not.toMatch(/Freighter/);
   });
 
   it("gives the shop page its plain-language copy", () => {
     expect(SELLER_COPY.shop.title).toBe("My shop");
     expect(SELLER_COPY.shop.signedOut).toBe("Sign in to see your shop");
     expect(SELLER_COPY.shop.disconnect).toBe("Disconnect");
+  });
+
+  it("keeps the wallet picker plain", () => {
+    expectPlainCopy(WALLET_COPY);
+    expect(WALLET_COPY.title).toBe("Choose your wallet");
   });
 
   it("never calls earnings a contract", () => {

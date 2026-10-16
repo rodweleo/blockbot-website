@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, PenLine, Wallet } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
-import { APP_NETWORK, FREIGHTER_INSTALL_URL } from "@/lib/stellarWallet";
+import { APP_NETWORK } from "@/lib/stellarWallet";
 import { shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 
@@ -80,31 +80,6 @@ export function SellerGate({ children }: { children: ReactNode }) {
     </p>
   );
 
-  if (wallet.status === "no-freighter") {
-    return (
-      <Panel icon={<Wallet className="size-5" />} title={COPY.installTitle}>
-        <p>{COPY.installBody}</p>
-        <a
-          href={FREIGHTER_INSTALL_URL}
-          target="_blank"
-          rel="noreferrer"
-          className={primaryButton}
-        >
-          {COPY.installCta}
-        </a>
-        <p className="text-sm">
-          {COPY.installedAlready}{" "}
-          <button
-            className="font-semibold text-foreground underline"
-            onClick={() => void wallet.refresh()}
-          >
-            {COPY.checkAgain}
-          </button>
-        </p>
-      </Panel>
-    );
-  }
-
   if (!wallet.address || wallet.status === "disconnected") {
     return (
       <Panel icon={<Wallet className="size-5" />} title={COPY.connectTitle}>
@@ -117,6 +92,7 @@ export function SellerGate({ children }: { children: ReactNode }) {
           {wallet.connecting && <Loader2 className="size-4 animate-spin" />}
           {COPY.connectCta}
         </button>
+        <p className="text-sm">{COPY.noWallet}</p>
         {error}
       </Panel>
     );
@@ -124,12 +100,20 @@ export function SellerGate({ children }: { children: ReactNode }) {
 
   if (wallet.status === "wrong-network") {
     const test = APP_NETWORK === "testnet";
+    const name = wallet.wallet?.name ?? "your wallet";
     return (
       <Panel
         icon={<AlertTriangle className="size-5" />}
         title={test ? COPY.testModeTitle : COPY.mainTitle}
       >
-        <p>{test ? COPY.testModeBody : COPY.mainBody}</p>
+        <p>
+          {test ? COPY.testModeBody : COPY.mainBody}{" "}
+          {name === "Freighter"
+            ? test
+              ? COPY.freighterTest
+              : COPY.freighterMain
+            : COPY.otherWallet(name, test)}
+        </p>
         <button className={primaryButton} onClick={() => void wallet.refresh()}>
           {COPY.switched}
         </button>

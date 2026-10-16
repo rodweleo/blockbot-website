@@ -7,17 +7,17 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/Logo";
 import { ConnectButton } from "../auth/ConnectButton";
-import { useFreighterAccount } from "@/hooks/useFreighterAccount";
+import { useWallet } from "@/contexts/WalletContext";
 import { NAV_LINKS } from "./links";
 
 const startSelling =
   "press inline-flex items-center justify-center rounded-pill bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90";
 
 export function NavBar() {
-  const { data } = useFreighterAccount();
+  const { address } = useWallet();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const links = data?.isConnected
+  const links = address
     ? [...NAV_LINKS, { href: "/app", label: "Dashboard" }]
     : NAV_LINKS;
 

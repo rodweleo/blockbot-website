@@ -1,4 +1,4 @@
-// Small, framework-free helpers around the Freighter wallet.
+// Small, framework-free helpers around Stellar wallets.
 
 export type StellarNetwork = "testnet" | "mainnet";
 
@@ -12,7 +12,7 @@ export const APP_NETWORK: StellarNetwork =
 
 export const FREIGHTER_INSTALL_URL = "https://www.freighter.app/";
 
-/** Freighter returns a base64 string (current) or raw bytes (older builds). */
+/** Wallets return a base64 string (current) or raw bytes (older Freighter). */
 export function toBase64Signature(signed: unknown): string {
   if (typeof signed === "string" && signed.length > 0) return signed;
   let bytes: Uint8Array | undefined;
@@ -25,7 +25,7 @@ export function toBase64Signature(signed: unknown): string {
     bytes = Uint8Array.from((signed as { data: number[] }).data);
   }
   if (!bytes || bytes.length === 0) {
-    throw new Error("Freighter did not return a signature");
+    throw new Error("The wallet did not return a signature");
   }
   let binary = "";
   for (const b of bytes) binary += String.fromCharCode(b);

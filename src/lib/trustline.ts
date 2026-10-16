@@ -1,5 +1,6 @@
 // Let a seller's wallet receive USDC: one changeTrust operation, signed in
-// Freighter. Without it, withdrawing USDC from the payment contract fails.
+// the seller's wallet. Without it, withdrawing USDC from the payment contract
+// fails.
 
 import {
   Account,
@@ -9,7 +10,6 @@ import {
   Operation,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
-import { signTransaction } from "@stellar/freighter-api";
 import { NETWORK_PASSPHRASES, type StellarNetwork } from "./stellarWallet";
 
 // Circle's USDC issuers (same as the blockbot service's constants).
@@ -57,10 +57,12 @@ function horizonError(e: unknown): string {
     : "Couldn't add USDC to your wallet.";
 }
 
-/** Builds, signs in Freighter and submits. Returns the transaction hash. */
+/** Builds, signs in the seller's wallet and submits. Returns the transaction hash. */
 export async function addUsdcTrustline(
   address: string,
   network: StellarNetwork,
+  /** Signs with the connected wallet (WalletContext.signTransaction). */
+  sign: (xdr: string) => Promise<string>,
 ): Promise<string> {
   const horizon = new Horizon.Server(HORIZON_URLS[network]);
   let account: Account;
@@ -72,29 +74,11 @@ export async function addUsdcTrustline(
       "Your wallet isn't active on the network yet. Add some XLM to it first.",
     );
   }
-  const signed = await signTransaction(
-    buildUsdcTrustlineXdr(account, network),
-    {
-      address,
-      networkPassphrase: NETWORK_PASSPHRASES[network],
-    },
-  );
-  if (signed.error) {
-    const msg = String(
-      (signed.error as { message?: string }).message ?? signed.error,
-    );
-    throw new Error(
-      /declin|reject|denied|cancel/i.test(msg)
-        ? "You cancelled the request in Freighter."
-        : msg,
-    );
-  }
+  // The signer turns wallet errors (and cancelling) into plain sentences.
+  const signedTxXdr = await sign(buildUsdcTrustlineXdr(account, network));
   try {
     const res = await horizon.submitTransaction(
-      TransactionBuilder.fromXDR(
-        signed.signedTxXdr,
-        NETWORK_PASSPHRASES[network],
-      ),
+      TransactionBuilder.fromXDR(signedTxXdr, NETWORK_PASSPHRASES[network]),
     );
     return res.hash;
   } catch (e) {

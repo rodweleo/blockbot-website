@@ -2,18 +2,15 @@
 
 import { Button } from "@/components/ui/button";
 import { useIsMounted } from "@/hooks/useIsMounted";
-import { useFreighterAccount } from "@/hooks/useFreighterAccount";
 import { useWallet } from "@/contexts/WalletContext";
-import { FREIGHTER_INSTALL_URL } from "@/lib/stellarWallet";
 import { AccountMenu } from "@/components/seller/AccountMenu";
 
-/** Wallet state in the nav: connect, get a wallet, or the shop menu. */
+/** Wallet state in the nav: sign in (choose a wallet), or the shop menu. */
 export const ConnectButton = () => {
-  const { isLoading, data } = useFreighterAccount();
   const wallet = useWallet();
   const mounted = useIsMounted();
 
-  if (!mounted || isLoading) {
+  if (!mounted || wallet.status === "loading") {
     // Same footprint as the real button, so nothing flashes or shifts.
     return (
       <span
@@ -24,17 +21,7 @@ export const ConnectButton = () => {
     );
   }
 
-  if (data?.address) return <AccountMenu address={data.address} />;
-
-  if (wallet.status === "no-freighter") {
-    return (
-      <Button variant="outline" className="rounded-pill" asChild>
-        <a href={FREIGHTER_INSTALL_URL} target="_blank" rel="noreferrer">
-          Get a Stellar wallet
-        </a>
-      </Button>
-    );
-  }
+  if (wallet.address) return <AccountMenu address={wallet.address} />;
 
   return (
     <Button
@@ -43,7 +30,7 @@ export const ConnectButton = () => {
       onClick={() => void wallet.connect()}
       disabled={wallet.connecting}
     >
-      {wallet.connecting ? "Connecting…" : "Connect wallet"}
+      {wallet.connecting ? "Connecting…" : "Sign in"}
     </Button>
   );
 };

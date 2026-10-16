@@ -96,14 +96,14 @@ export function useUpdateMe() {
   });
 }
 
-/** Adds a USDC trustline to the signed-in wallet (signed in Freighter). */
+/** Adds a USDC trustline to the signed-in wallet (signed in that wallet). */
 export function useAddUsdc() {
-  const { address } = useWallet();
+  const { address, signTransaction } = useWallet();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => {
       if (!address) throw new Error("Connect your wallet first.");
-      return addUsdcTrustline(address, APP_NETWORK);
+      return addUsdcTrustline(address, APP_NETWORK, signTransaction);
     },
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] }),
