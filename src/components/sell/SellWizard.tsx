@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Check,
   FileText,
+  Globe,
   Link2,
   Loader2,
   Type,
@@ -43,8 +44,9 @@ const KIND_ICONS: Record<LinkKind, ReactNode> = {
   file: <FileText className="size-5" />,
   text: <Type className="size-5" />,
   url: <Link2 className="size-5" />,
+  page: <Globe className="size-5" />,
 };
-const KINDS: LinkKind[] = ["file", "text", "url"];
+const KINDS: LinkKind[] = ["file", "text", "url", "page"];
 
 const label = "mb-1.5 block text-sm font-semibold";
 const input =
@@ -95,7 +97,8 @@ export function SellWizard() {
   const contentReady =
     (kind === "file" && !!file) ||
     (kind === "text" && text.trim().length > 0) ||
-    (kind === "url" && /^https?:\/\/\S+$/i.test(url.trim()));
+    ((kind === "url" || kind === "page") &&
+      /^https?:\/\/\S+$/i.test(url.trim()));
 
   const priceReady = isValidPrice(price.trim());
   const share = sellerShare(price.trim(), PLATFORM_FEE_PERCENT);
@@ -187,7 +190,7 @@ export function SellWizard() {
         {step === 0 && (
           <div className="space-y-6">
             <h2 className="font-display text-2xl">{COPY.whatTitle}</h2>
-            <div className="grid gap-3 sm:grid-cols-3" role="radiogroup">
+            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup">
               {KINDS.map((k) => (
                 <button
                   key={k}
@@ -275,21 +278,23 @@ export function SellWizard() {
               </div>
             )}
 
-            {kind === "url" && (
+            {(kind === "url" || kind === "page") && (
               <div>
                 <label htmlFor="sell-url" className={label}>
-                  {COPY.urlLabel}
+                  {kind === "page" ? COPY.pageLabel : COPY.urlLabel}
                 </label>
                 <input
                   id="sell-url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder={COPY.urlPlaceholder}
+                  placeholder={
+                    kind === "page" ? COPY.pagePlaceholder : COPY.urlPlaceholder
+                  }
                   inputMode="url"
                   className={cn(input, "font-mono text-sm")}
                 />
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  {COPY.urlHint}
+                  {kind === "page" ? COPY.pageHint : COPY.urlHint}
                 </p>
               </div>
             )}

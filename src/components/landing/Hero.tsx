@@ -26,6 +26,9 @@ export function Hero() {
             {HOME.hero.secondary}
           </Link>
         </div>
+        <p className="mt-5 text-sm text-muted-foreground">
+          {HOME.hero.testMode}
+        </p>
       </div>
       <HeroSteps />
     </section>

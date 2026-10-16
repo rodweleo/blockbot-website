@@ -2,7 +2,8 @@
 // docs/HOSTED.md for the routes.
 
 export type Asset = "XLM" | "USDC";
-export type LinkKind = "file" | "text" | "url";
+/** "page": a page on the seller's own website (website paywall). */
+export type LinkKind = "file" | "text" | "url" | "page";
 
 export interface SellerLink {
   id: string;
@@ -11,6 +12,8 @@ export interface SellerLink {
   kind: LinkKind;
   text?: string;
   upstream?: string;
+  /** Page links: the seller's page the snippet unlocks. */
+  page?: string;
   fileName?: string;
   mimeType: string;
   price: string;
@@ -92,6 +95,7 @@ export type CreateLinkInput = {
 } & (
   | { kind: "text"; text: string }
   | { kind: "url"; url: string }
+  | { kind: "page"; url: string }
   | { kind: "file"; file: File }
 );
 

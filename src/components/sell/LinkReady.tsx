@@ -6,9 +6,63 @@ import QRCode from "qrcode";
 import { Check, Copy, ExternalLink, PartyPopper } from "lucide-react";
 import type { SellerLink } from "@/lib/linksApi";
 import { formatAccess } from "@/lib/sellerFormat";
+import { WEBSITE_PAYWALL_DOCS, embedSnippet } from "@/lib/embedSnippet";
 import { SELLER_COPY } from "@/content/seller";
 
 const COPY = SELLER_COPY.linkReady;
+
+/** Website paywall: the snippet to paste, with an honest note on its limits. */
+export function PageSnippet({ link }: { link: SellerLink }) {
+  const [copied, setCopied] = useState(false);
+  const snippet = embedSnippet(link);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard blocked: the snippet is selectable
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="snippet-title"
+      className="rounded-card border border-border p-4 sm:p-5"
+    >
+      <h3 id="snippet-title" className="font-bold">
+        {COPY.pageTitle}
+      </h3>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+        {COPY.pageSteps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <pre className="mt-3 overflow-x-auto rounded-[10px] bg-sun-wash p-3 font-mono text-xs leading-relaxed whitespace-pre">
+        {snippet}
+      </pre>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          onClick={() => void copy()}
+          className="press inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+        >
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+          {copied ? COPY.copied : COPY.copySnippet}
+        </button>
+        <a
+          href={WEBSITE_PAYWALL_DOCS}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold underline"
+        >
+          {COPY.pageGuide} <ExternalLink className="size-3.5" />
+        </a>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">{COPY.pageNote}</p>
+    </section>
+  );
+}
 
 export function LinkReady({
   link,
@@ -80,6 +134,8 @@ export function LinkReady({
         </button>
       </div>
 
+      {link.kind === "page" && <PageSnippet link={link} />}
+
       <div className="flex flex-col sm:flex-row gap-6 items-start">
         {qr && (
           // eslint-disable-next-line @next/next/no-img-element -- data URL
@@ -92,7 +148,9 @@ export function LinkReady({
           />
         )}
         <div className="space-y-3 text-sm">
-          <p className="text-muted-foreground">{COPY.share}</p>
+          <p className="text-muted-foreground">
+            {link.kind === "page" ? COPY.pageShare : COPY.share}
+          </p>
           <a
             href={link.url}
             target="_blank"

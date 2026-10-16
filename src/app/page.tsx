@@ -6,7 +6,7 @@ import {
   Faq,
   FinalCta,
   HowItWorks,
-  WebsitePaywallSoon,
+  WebsitePaywall,
 } from "@/components/landing/HomeSections";
 
 export default function Home() {
@@ -16,7 +16,7 @@ export default function Home() {
       <ExamplesShelf />
       <HowItWorks />
       <BuyerPreview />
-      <WebsitePaywallSoon />
+      <WebsitePaywall />
       <DevelopersTeaser />
       <Faq />
       <FinalCta />

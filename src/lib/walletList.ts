@@ -66,7 +66,7 @@ export const WALLETS: readonly WalletInfo[] = [
     hint: "Browser extension",
     signAuthEntry: true,
     signMessage: true,
-    reportsNetwork: true,
+    reportsNetwork: false,
   },
   {
     id: "hot-wallet",

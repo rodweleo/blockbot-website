@@ -8,16 +8,17 @@ export const HOME = {
     lead: "Recipes, class notes, templates, photos, guides. Set a price, share one link, and keep 90% of every sale.",
     cta: "Create a paid link",
     secondary: "See how it works",
+    testMode: "Free to start. Test mode for now: no real money moves yet.",
   },
   steps: [
     "Upload chili-recipe.pdf",
-    "Price 2 USDC, open for 30 days",
+    "Price 2 USDC (about $2), open for 30 days",
     "Share paylight.link/8yHSW",
   ],
   sale: "+ 1.80 USDC · Amina just bought your recipe",
   heroTag: "Example",
   examplesTitle: "Things people sell with one link",
-  examplesNote: "Examples",
+  examplesNote: "Examples. Prices in USDC, digital dollars: 1 USDC is about $1.",
   examples: [
     { title: "Grandma's chili recipe", meta: "PDF, 2 pages", price: "2 USDC" },
     { title: "Calculus notes, term 1", meta: "40 pages", price: "5 USDC" },
@@ -47,8 +48,8 @@ export const HOME = {
       body: "Paylight keeps 10%. Nobody can change that split, including us.",
     },
     {
-      title: "No sign-up",
-      body: "Your wallet is your account. No forms, no passwords.",
+      title: "No forms, no passwords",
+      body: "A free Stellar wallet is your account, and it takes about two minutes to set up. On a phone, xBull works right in your browser.",
     },
     {
       title: "Paid in seconds",
@@ -62,9 +63,15 @@ export const HOME = {
   buyerTitle: "What your buyers see",
   buyerBody:
     "A clean page with your title, the price and one button. They pay with a Stellar wallet and the file opens straight away. AI agents can pay the same link too.",
-  websiteTitle: "Coming soon: put a paywall on your own website",
+  websiteTitle: "Put a paywall on your own website",
   websiteBody:
-    "Keep your blog or site where it is and ask readers to pay for the good parts.",
+    "Keep your blog or site where it is. Paste one short snippet, and readers pay in a box on your page to read the rest.",
+  websiteCta: "Paywall a page",
+  websitePoints: [
+    "Works on any site where you can paste a snippet",
+    "Readers pay once and come back for as long as you choose",
+    "Your own server can check payments, for content worth guarding",
+  ],
   developersTitle: "Building something?",
   developersBody:
     "The same paid links work from code, and AI agents can buy from them on their own.",
@@ -80,6 +87,14 @@ export const HOME = {
       a: "With a Stellar wallet. We recommend Freighter, a free browser extension. Buyers pay in USDC (digital dollars) or XLM (Stellar's own currency).",
     },
     {
+      q: "My buyers don't have crypto. Can they still buy?",
+      a: "Today buyers need a Stellar wallet with a little USDC or XLM in it. Setting one up takes a few minutes, and in test mode the funds are free. Paying by card isn't built yet; it's on our list.",
+    },
+    {
+      q: "What do I need to start selling?",
+      a: "A free Stellar wallet. On a computer, Freighter is a browser extension. On a phone, xBull works right in your browser. Your wallet is how you sign in, and it's where your earnings go.",
+    },
+    {
       q: "What does it cost?",
       a: "Nothing to start. Paylight keeps 10% of each sale, and we cover the network fees when you withdraw.",
     },
@@ -90,6 +105,10 @@ export const HOME = {
     {
       q: "What is test mode?",
       a: "Paylight runs on Stellar's test network for now, so no real money moves. It's the safe way to try everything before launch.",
+    },
+    {
+      q: "Can buyers get a refund?",
+      a: "Payments on Stellar are final, so there are no chargebacks. If a buyer has a problem, you can send their money back from your wallet.",
     },
     {
       q: "Can AI agents buy my things?",

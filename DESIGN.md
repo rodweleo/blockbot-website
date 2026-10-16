@@ -126,6 +126,7 @@ Mostly flat with tonal layering: Paper White cards on Warm Daylight, separated b
 ### Shadow Vocabulary
 
 - **Signature sun shadow** (`box-shadow: 6px 6px 0 #FFC93C`): **only** on the home hero step card and the buyer page's payment card.
+  - The website paywall's pay box (the snippet on a seller's own site) is a buyer payment card too. It uses a smaller `4px 4px 0` so it sits quietly inside someone else's page.
 
 ## Shapes
 

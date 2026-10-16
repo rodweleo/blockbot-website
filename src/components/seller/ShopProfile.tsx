@@ -7,6 +7,7 @@ import {
   Copy,
   ExternalLink,
   FileText,
+  Globe,
   Link2,
   LogOut,
   Plus,
@@ -23,7 +24,12 @@ import { useSellerAccount, useSellerLinks } from "./useSeller";
 const COPY = SELLER_COPY.shop;
 const card = "rounded-card border border-border bg-card p-5 sm:p-6";
 const h2 = "font-display text-2xl";
-const KIND_ICON = { file: FileText, text: Type, url: Link2 } as const;
+const KIND_ICON = {
+  file: FileText,
+  text: Type,
+  url: Link2,
+  page: Globe,
+} as const;
 const SHOWN_LINKS = 5;
 
 /** /shop: how buyers see you, where your money goes, what you sell. */

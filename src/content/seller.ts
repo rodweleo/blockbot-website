@@ -19,6 +19,10 @@ export const SELLER_COPY = {
         title: "A web address",
         hint: "A page or API. Buyers pay each time they open it",
       },
+      page: {
+        title: "A page on my website",
+        hint: "Readers pay in a box on your page to read the rest",
+      },
     },
     fileLabel: "Your file",
     fileDrop: "Drop a file here, or choose one",
@@ -28,6 +32,10 @@ export const SELLER_COPY = {
     urlPlaceholder: "e.g. https://example.com/report",
     urlHint:
       "Paylight opens this address for each buyer, so it stays private. Only sell what you have the rights to.",
+    pageLabel: "Your page's address",
+    pagePlaceholder: "e.g. https://yourblog.com/members",
+    pageHint:
+      "Next you'll get a short snippet to paste into this page. Readers pay in a box on it, and the paid part opens straight away.",
     titleLabel: "Title",
     titlePlaceholder: "e.g. Grandma's chili recipe",
     descriptionLabel: "Short description (optional)",
@@ -36,6 +44,7 @@ export const SELLER_COPY = {
       file: "Add a file to continue.",
       text: "Write what buyers get to continue.",
       url: "Add a web address starting with https:// to continue.",
+      page: "Add your page's address, starting with https://, to continue.",
     },
     next: "Next: set a price",
     back: "Back",
@@ -69,6 +78,17 @@ export const SELLER_COPY = {
     preview: "See what buyers see",
     another: "Sell something else",
     dashboard: "Go to my dashboard",
+    pageTitle: "Add it to your page",
+    pageSteps: [
+      "Paste this into your page where the paid part starts.",
+      "Put the paid part inside the box marked data-paylight. Readers see a pay box there until they pay.",
+    ],
+    copySnippet: "Copy snippet",
+    pageNote:
+      "The paid part is hidden in the reader's browser, so someone reading your page's source could still see it. For articles worth guarding, have your website check payments on its server.",
+    pageGuide: "Read the setup guide",
+    pageShare:
+      "You can also share the link itself. Buyers pay there, then continue to your page.",
   },
   displayName: {
     label: "Your name or shop name (optional)",

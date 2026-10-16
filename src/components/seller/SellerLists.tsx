@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   Check,
+  Code2,
   Copy,
   ExternalLink,
   FileText,
+  Globe,
   Link2,
   Loader2,
   Trash2,
@@ -18,6 +20,7 @@ import { ApiError, type SellerLink } from "@/lib/linksApi";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
 import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
+import { PageSnippet } from "@/components/sell/LinkReady";
 import { useDeleteLink, useEarnings, useSellerLinks } from "./useSeller";
 
 // The seller app's lists: links, sales and withdrawals, plus the all-time card.
@@ -26,7 +29,12 @@ const COPY = SELLER_COPY.dashboard;
 const card = "rounded-card border border-border bg-card";
 const smallButton =
   "press inline-flex items-center gap-1.5 rounded-pill border border-border px-3 py-1.5 text-sm font-semibold hover:border-foreground disabled:opacity-50";
-const KIND_ICON = { file: FileText, text: Type, url: Link2 } as const;
+const KIND_ICON = {
+  file: FileText,
+  text: Type,
+  url: Link2,
+  page: Globe,
+} as const;
 
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Something went wrong.";
@@ -198,6 +206,7 @@ function LinkRow({ link }: { link: SellerLink }) {
   const del = useDeleteLink();
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [showSnippet, setShowSnippet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const Icon = KIND_ICON[link.kind];
 
@@ -277,6 +286,15 @@ function LinkRow({ link }: { link: SellerLink }) {
               >
                 <ExternalLink className="size-3.5" /> Open
               </a>
+              {link.kind === "page" && (
+                <button
+                  className={smallButton}
+                  onClick={() => setShowSnippet((s) => !s)}
+                  aria-expanded={showSnippet}
+                >
+                  <Code2 className="size-3.5" /> Snippet
+                </button>
+              )}
               <button
                 className={smallButton}
                 onClick={() => setConfirming(true)}
@@ -292,6 +310,11 @@ function LinkRow({ link }: { link: SellerLink }) {
         <p role="alert" className="mt-2 text-sm text-destructive">
           {error}
         </p>
+      )}
+      {showSnippet && (
+        <div className="mt-3">
+          <PageSnippet link={link} />
+        </div>
       )}
     </li>
   );

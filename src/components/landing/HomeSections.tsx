@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { HOME } from "@/content/home";
 
 const h2 = "font-display text-3xl leading-tight sm:text-4xl text-balance";
@@ -120,16 +120,52 @@ export function BuyerPreview() {
   );
 }
 
-export function WebsitePaywallSoon() {
+export function WebsitePaywall() {
   return (
-    <section className="bg-sun-wash">
-      <div className="container mx-auto px-4 py-14">
-        <h2 className="font-display text-2xl sm:text-3xl">
-          {HOME.websiteTitle}
-        </h2>
-        <p className="mt-2 max-w-[60ch] text-muted-foreground">
-          {HOME.websiteBody}
-        </p>
+    <section aria-labelledby="website-title" className="bg-sun-wash">
+      <div className="container mx-auto grid items-center gap-10 px-4 py-16 md:grid-cols-2">
+        <div>
+          <h2 id="website-title" className={h2}>
+            {HOME.websiteTitle}
+          </h2>
+          <p className="mt-3 max-w-[52ch] text-lg text-muted-foreground">
+            {HOME.websiteBody}
+          </p>
+          <ul className="mt-5 space-y-2">
+            {HOME.websitePoints.map((p) => (
+              <li key={p} className="flex gap-2.5">
+                <Check aria-hidden className="mt-1 size-4 shrink-0" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href="/app/new" className={`${button} mt-7`}>
+            {HOME.websiteCta}
+          </Link>
+        </div>
+        {/* A static picture of a blog post with the pay box in it. */}
+        <div
+          aria-hidden
+          className="mx-auto w-full max-w-md rounded-card border border-border bg-card p-5 font-serif"
+        >
+          <p className="text-xl font-bold">Ten things I learned selling recipes</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            The intro is free for everyone. The good part is below.
+          </p>
+          <div className="mt-4 rounded-card border-[1.5px] border-foreground bg-card p-4 font-sans">
+            <p className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
+                <span className="size-2.5 rounded-full bg-sun" />
+                Paylight
+              </span>
+              One payment, open for 30 days
+            </p>
+            <p className="tabular mt-2 font-display text-2xl">1 USDC</p>
+            <span className="mt-3 block rounded-pill bg-primary py-2.5 text-center text-sm font-bold text-primary-foreground">
+              Pay and unlock
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -137,14 +173,12 @@ export function WebsitePaywallSoon() {
 
 export function DevelopersTeaser() {
   return (
-    <section className="container mx-auto flex flex-wrap items-end justify-between gap-6 px-4 py-20">
-      <div>
-        <h2 className={h2}>{HOME.developersTitle}</h2>
-        <p className="mt-3 max-w-[52ch] text-muted-foreground">
-          {HOME.developersBody}
-        </p>
-      </div>
-      <Link href="/developers" className="font-bold underline">
+    <section className="container mx-auto px-4 py-20">
+      <h2 className={h2}>{HOME.developersTitle}</h2>
+      <p className="mt-3 max-w-[52ch] text-muted-foreground">
+        {HOME.developersBody}
+      </p>
+      <Link href="/developers" className="mt-4 inline-block font-bold underline">
         {HOME.developersCta}
       </Link>
     </section>
