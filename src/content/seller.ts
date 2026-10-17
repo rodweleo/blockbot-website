@@ -4,7 +4,7 @@
 export const SELLER_COPY = {
   sellPage: {
     title: "Put a price on anything",
-    lead: "Upload a file, paste some text or add a web address. You get one link that people and AI agents can pay to open, and the money comes to you.",
+    lead: "Upload a file, paste some text, add a web address, or ask for money with a paytag. You get one link that people and AI agents can pay, and the money comes to you.",
   },
   wizard: {
     steps: ["What you're selling", "Price", "Your link"],
@@ -23,7 +23,29 @@ export const SELLER_COPY = {
         title: "A page on my website",
         hint: "Readers pay in a box on your page to read the rest",
       },
+      payment: {
+        title: "Ask for money",
+        hint: "A fare, a tip, a bill. With a paytag and QR code to print",
+      },
     },
+    previewLabel: "Free preview (optional)",
+    previewPlaceholder:
+      "e.g. The first part of your guide. Everyone can read this before paying",
+    previewHint:
+      "Shown on your link to everyone. The text below opens only after paying.",
+    paymentForLabel: "What is it for?",
+    paymentForPlaceholder: "e.g. Matatu fare, Tips for my stream, Logo design",
+    tagLabel: "Paytag (optional)",
+    tagPlaceholder: "e.g. kbx-123a or mama-mboga",
+    tagHint:
+      "A short name people can type or scan. Letters, numbers and hyphens.",
+    tagChecking: "Checking…",
+    tagFree: (url: string) => `Free. People will pay you at ${url}`,
+    openAmountLabel: "Let people choose how much",
+    openAmountHint:
+      "Good for tips and fares. The price you set is the smallest amount.",
+    minPriceLabel: "Smallest amount",
+    approxKes: (kes: string) => `${kes}, at today's rate`,
     fileLabel: "Your file",
     fileDrop: "Drop a file here, or choose one",
     textLabel: "What buyers get after paying",
@@ -45,7 +67,10 @@ export const SELLER_COPY = {
       text: "Write what buyers get to continue.",
       url: "Add a web address starting with https:// to continue.",
       page: "Add your page's address, starting with https://, to continue.",
+      payment: "Say what the payment is for to continue.",
     },
+    nextPayment: "Next: set the amount",
+    priceTitlePayment: "How much should people pay?",
     next: "Next: set a price",
     back: "Back",
     priceTitle: "How much does it cost?",
@@ -55,6 +80,7 @@ export const SELLER_COPY = {
     currencyLabel: "Currency",
     accessLabel: "One payment unlocks it for",
     buyerPays: "Buyer pays",
+    from: "from",
     fee: "Paylight fee",
     youGet: "You get",
     create: "Create my link",
@@ -89,6 +115,16 @@ export const SELLER_COPY = {
     pageGuide: "Read the setup guide",
     pageShare:
       "You can also share the link itself. Buyers pay there, then continue to your page.",
+    paymentShare:
+      "Share the link, or print the QR code for your vehicle, stall or stream. People pay with a Stellar wallet and get a receipt.",
+    tagTitle: "Your paytag",
+    tagSay: (tag: string) =>
+      `People can also go to the Paylight website, tap "Pay a paytag" and type ${tag}.`,
+    downloadQr: "Download QR code",
+    qrFor: (what: string) => `Scan to pay: ${what}`,
+    mpesaSoon:
+      "Paying and receiving by M-Pesa is coming. For now, people pay with a Stellar wallet and the money comes to yours.",
+    payerChooses: "payer chooses",
   },
   displayName: {
     label: "Your name or shop name (optional)",

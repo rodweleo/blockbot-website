@@ -1,7 +1,24 @@
 // Plain-language formatting for the seller pages.
 
-import type { Asset } from "./linksApi";
+import type { Asset, SellerLink } from "./linksApi";
 import type { StellarNetwork } from "./stellarWallet";
+
+/**
+ * A link's terms in a list: "2 USDC · 1 day", or for a request for money
+ * "from 50 XLM · paytag kbx-123a" (payment links have no access window).
+ */
+export function linkTerms(
+  link: Pick<
+    SellerLink,
+    "kind" | "price" | "asset" | "accessSeconds" | "openAmount" | "tag"
+  >,
+): string {
+  const price = `${link.openAmount ? "from " : ""}${link.price} ${link.asset}`;
+  if (link.kind !== "payment") {
+    return `${price} · ${formatAccess(link.accessSeconds)}`;
+  }
+  return link.tag ? `${price} · paytag ${link.tag}` : `${price} · request`;
+}
 
 export const PLATFORM_FEE_PERCENT = 10;
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;

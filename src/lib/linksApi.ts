@@ -2,13 +2,23 @@
 // docs/HOSTED.md for the routes.
 
 export type Asset = "XLM" | "USDC";
-/** "page": a page on the seller's own website (website paywall). */
-export type LinkKind = "file" | "text" | "url" | "page";
+/**
+ * "page": a page on the seller's own website (website paywall).
+ * "payment": a request for money (a fare, a tip); the payer gets a receipt.
+ */
+export type LinkKind = "file" | "text" | "url" | "page" | "payment";
 
 export interface SellerLink {
   id: string;
   title: string;
   description?: string;
+  /** Text links: free opening shown before paying. */
+  preview?: string;
+  /** Payment links: the payer chooses the amount; price is the minimum. */
+  openAmount?: boolean;
+  /** Payment links: the paytag and its public address (/t/<tag>). */
+  tag?: string;
+  tagUrl?: string;
   kind: LinkKind;
   text?: string;
   upstream?: string;
@@ -55,6 +65,8 @@ export interface PublicStats {
 export interface TokenPrices {
   XLM: string | null;
   USDC: string;
+  /** Kenyan shillings per dollar, for "≈ KES" values; null if unknown. */
+  kesPerUsd?: string | null;
   asOf: string;
 }
 
@@ -103,10 +115,11 @@ export type CreateLinkInput = {
   description?: string;
   accessSeconds?: number;
 } & (
-  | { kind: "text"; text: string }
+  | { kind: "text"; text: string; preview?: string }
   | { kind: "url"; url: string }
   | { kind: "page"; url: string }
   | { kind: "file"; file: File }
+  | { kind: "payment"; openAmount?: boolean; tag?: string }
 );
 
 export class ApiError extends Error {
@@ -224,12 +237,27 @@ export function createLinksApi(
       }
       const json =
         input.kind === "text"
-          ? { ...common, text: input.text }
-          : { ...common, url: input.url };
+          ? {
+              ...common,
+              text: input.text,
+              ...(input.preview ? { preview: input.preview } : {}),
+            }
+          : input.kind === "payment"
+            ? {
+                ...common,
+                ...(input.openAmount ? { openAmount: true } : {}),
+                ...(input.tag ? { tag: input.tag } : {}),
+              }
+            : { ...common, url: input.url };
       return call<{ link: SellerLink }>("/api/links", { json }).then(
         (r) => r.link,
       );
     },
+    /** Is a paytag free? */
+    checkTag: (tag: string) =>
+      call<{ available: boolean; tag?: string; reason?: string }>(
+        `/api/tags/${encodeURIComponent(tag)}`,
+      ),
     deleteLink: (id: string) =>
       call<void>(`/api/links/${encodeURIComponent(id)}`, { method: "DELETE" }),
     earnings: () => call<Earnings>("/api/earnings"),

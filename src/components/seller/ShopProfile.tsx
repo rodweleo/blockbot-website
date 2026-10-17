@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  HandCoins,
   Link2,
   LogOut,
   Plus,
@@ -15,7 +16,7 @@ import {
 } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
 import { explorerAccountUrl } from "@/lib/stellarWallet";
-import { formatAccess } from "@/lib/sellerFormat";
+import { linkTerms } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { DisplayNameField } from "./DisplayNameField";
 import { UsdcSetup } from "./UsdcSetup";
@@ -29,6 +30,7 @@ const KIND_ICON = {
   text: Type,
   url: Link2,
   page: Globe,
+  payment: HandCoins,
 } as const;
 const SHOWN_LINKS = 5;
 
@@ -95,7 +97,7 @@ export function ShopProfile() {
                           {l.title}
                         </span>
                         <span className="tabular block text-sm text-muted-foreground">
-                          {l.price} {l.asset} · {formatAccess(l.accessSeconds)}
+                          {linkTerms(l)}
                         </span>
                       </span>
                       <a

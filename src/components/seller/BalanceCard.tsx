@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
 import { toBalanceView } from "@/lib/balanceView";
+import { approxKes } from "@/lib/kes";
 import { shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { TOKEN_COLOR, TokenLogo } from "@/components/tokens/TokenLogo";
@@ -50,6 +51,12 @@ export function BalanceCard() {
               <p className="tabular mt-2 font-display text-5xl leading-none">
                 ≈ ${view.totalUsd}
               </p>
+              {Number(view.totalUsd) > 0 &&
+                approxKes(view.totalUsd, "USDC", prices.data) && (
+                  <p className="tabular mt-1.5 text-ink-muted">
+                    {approxKes(view.totalUsd, "USDC", prices.data)}
+                  </p>
+                )}
               {view.receiveUsd !== null && Number(view.totalUsd) > 0 && (
                 <p className="mt-2 text-sm text-ink-muted">
                   {COPY.receivePrefix} ≈ ${view.receiveUsd} {COPY.receiveSuffix}

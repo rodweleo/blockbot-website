@@ -9,8 +9,10 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  HandCoins,
   Link2,
   Loader2,
+  QrCode,
   Trash2,
   Type,
 } from "lucide-react";
@@ -18,9 +20,10 @@ import { cn } from "@/lib/utils";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type SellerLink } from "@/lib/linksApi";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
-import { formatAccess, formatWhen, shortAddress } from "@/lib/sellerFormat";
+import { formatWhen, linkTerms, shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { PageSnippet } from "@/components/sell/LinkReady";
+import { PrintableQr } from "@/components/sell/PrintableQr";
 import { useDeleteLink, useEarnings, useSellerLinks } from "./useSeller";
 
 // The seller app's lists: links, sales and withdrawals, plus the all-time card.
@@ -34,6 +37,7 @@ const KIND_ICON = {
   text: Type,
   url: Link2,
   page: Globe,
+  payment: HandCoins,
 } as const;
 
 function errorMessage(e: unknown) {
@@ -207,6 +211,7 @@ function LinkRow({ link }: { link: SellerLink }) {
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [showSnippet, setShowSnippet] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const Icon = KIND_ICON[link.kind];
 
@@ -238,10 +243,7 @@ function LinkRow({ link }: { link: SellerLink }) {
         <div className="min-w-0 flex-1 basis-48">
           <div className="truncate font-semibold">{link.title}</div>
           <div className="truncate text-sm text-muted-foreground">
-            <span className="tabular">
-              {link.price} {link.asset}
-            </span>{" "}
-            · {formatAccess(link.accessSeconds)} ·{" "}
+            <span className="tabular">{linkTerms(link)}</span> ·{" "}
             <span className="font-mono">
               {link.url.replace(/^https?:\/\//, "")}
             </span>
@@ -295,6 +297,15 @@ function LinkRow({ link }: { link: SellerLink }) {
                   <Code2 className="size-3.5" /> Snippet
                 </button>
               )}
+              {link.kind === "payment" && (
+                <button
+                  className={smallButton}
+                  onClick={() => setShowQr((s) => !s)}
+                  aria-expanded={showQr}
+                >
+                  <QrCode className="size-3.5" /> QR code
+                </button>
+              )}
               <button
                 className={smallButton}
                 onClick={() => setConfirming(true)}
@@ -314,6 +325,11 @@ function LinkRow({ link }: { link: SellerLink }) {
       {showSnippet && (
         <div className="mt-3">
           <PageSnippet link={link} />
+        </div>
+      )}
+      {showQr && (
+        <div className="mt-3">
+          <PrintableQr link={link} />
         </div>
       )}
     </li>

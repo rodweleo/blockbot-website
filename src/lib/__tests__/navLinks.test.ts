@@ -9,6 +9,7 @@ describe("navigation", () => {
   it("leads with creators", () => {
     expect(NAV_LINKS).toEqual([
       { href: "/#how-it-works", label: "How it works" },
+      { href: "/pay", label: "Pay a paytag" },
       { href: "/developers", label: "Developers" },
     ]);
   });
@@ -21,6 +22,7 @@ describe("navigation", () => {
     const hrefs = (i: number) => FOOTER_GROUPS[i].links.map((l) => l.href);
     expect(hrefs(0)).toEqual([
       "/app/new",
+      "/pay",
       "/app/shop",
       "/app",
       "/#how-it-works",

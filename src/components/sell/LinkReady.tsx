@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { Check, Copy, ExternalLink, PartyPopper } from "lucide-react";
 import type { SellerLink } from "@/lib/linksApi";
 import { formatAccess } from "@/lib/sellerFormat";
+import { PrintableQr } from "./PrintableQr";
 import { WEBSITE_PAYWALL_DOCS, embedSnippet } from "@/lib/embedSnippet";
 import { SELLER_COPY } from "@/content/seller";
 
@@ -107,8 +108,10 @@ export function LinkReady({
         <div>
           <h2 className="font-display text-2xl">{COPY.title}</h2>
           <p className="text-sm text-muted-foreground">
-            {link.title} · {link.price} {link.asset} ·{" "}
-            {formatAccess(link.accessSeconds)} of access
+            {link.title} ·{" "}
+            {link.kind === "payment"
+              ? `${link.openAmount ? "from " : ""}${link.price} ${link.asset}${link.openAmount ? ` (${COPY.payerChooses})` : ""}`
+              : `${link.price} ${link.asset} · ${formatAccess(link.accessSeconds)} of access`}
           </p>
         </div>
       </div>
@@ -136,7 +139,30 @@ export function LinkReady({
 
       {link.kind === "page" && <PageSnippet link={link} />}
 
-      <div className="flex flex-col sm:flex-row gap-6 items-start">
+      {link.tag && link.tagUrl && (
+        <section
+          aria-labelledby="tag-title"
+          className="rounded-card border border-border p-4 sm:p-5"
+        >
+          <h3 id="tag-title" className="font-bold">
+            {COPY.tagTitle}
+          </h3>
+          <p className="mt-1 font-mono text-2xl font-bold">{link.tag}</p>
+          <p className="mt-1 text-sm break-all text-muted-foreground">
+            {link.tagUrl}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {COPY.tagSay(link.tag)}
+          </p>
+        </section>
+      )}
+
+      {link.kind === "payment" && <PrintableQr link={link} />}
+
+      <div
+        className="flex flex-col sm:flex-row gap-6 items-start"
+        hidden={link.kind === "payment"}
+      >
         {qr && (
           // eslint-disable-next-line @next/next/no-img-element -- data URL
           <img
@@ -161,6 +187,17 @@ export function LinkReady({
           </a>
         </div>
       </div>
+
+      {link.kind === "payment" && (
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold underline"
+        >
+          {COPY.preview} <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
 
       <div className="flex flex-wrap gap-3 pt-2">
         <button

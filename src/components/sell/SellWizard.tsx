@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Check,
   FileText,
   Globe,
+  HandCoins,
   Link2,
   Loader2,
   Type,
@@ -32,8 +33,14 @@ import {
   isValidPrice,
   sellerShare,
 } from "@/lib/sellerFormat";
+import { approxKes } from "@/lib/kes";
+import { TAG_PATTERN, normalizeTag, tagUrl } from "@/lib/paytag";
 import { SELLER_COPY } from "@/content/seller";
-import { useCreateLink, useSellerAccount } from "@/components/seller/useSeller";
+import {
+  useCreateLink,
+  usePrices,
+  useSellerAccount,
+} from "@/components/seller/useSeller";
 import { SellingAs } from "@/components/seller/SellingAs";
 import { UsdcSetup } from "@/components/seller/UsdcSetup";
 import { LinkReady } from "./LinkReady";
@@ -45,8 +52,61 @@ const KIND_ICONS: Record<LinkKind, ReactNode> = {
   text: <Type className="size-5" />,
   url: <Link2 className="size-5" />,
   page: <Globe className="size-5" />,
+  payment: <HandCoins className="size-5" />,
 };
-const KINDS: LinkKind[] = ["file", "text", "url", "page"];
+const KINDS: LinkKind[] = ["file", "text", "url", "page", "payment"];
+
+type TagState =
+  | { state: "empty" }
+  | { state: "checking" }
+  | { state: "free"; tag: string }
+  | { state: "taken"; reason: string };
+
+/** Asks the service whether a paytag is free, a moment after typing stops. */
+function useTagCheck(raw: string, enabled: boolean): TagState {
+  const { api } = useWallet();
+  const tag = normalizeTag(raw);
+  const [result, setResult] = useState<{ tag: string; value: TagState }>();
+
+  useEffect(() => {
+    if (!enabled || !tag || !TAG_PATTERN.test(tag)) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api
+        .checkTag(tag)
+        .then((r) => {
+          if (cancelled) return;
+          setResult({
+            tag,
+            value: r.available
+              ? { state: "free", tag: r.tag ?? tag }
+              : { state: "taken", reason: r.reason ?? "That paytag is taken" },
+          });
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setResult({
+              tag,
+              value: {
+                state: "taken",
+                reason: "Couldn't check that paytag. Try again in a moment.",
+              },
+            });
+          }
+        });
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [api, enabled, tag]);
+
+  if (!enabled || !tag) return { state: "empty" };
+  if (!TAG_PATTERN.test(tag)) {
+    return { state: "taken", reason: COPY.tagHint };
+  }
+  return result?.tag === tag ? result.value : { state: "checking" };
+}
 
 const label = "mb-1.5 block text-sm font-semibold";
 const input =
@@ -61,11 +121,15 @@ export function SellWizard() {
   const wallet = useWallet();
   const account = useSellerAccount();
   const create = useCreateLink();
+  const prices = usePrices();
 
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<LinkKind>("file");
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
+  const [preview, setPreview] = useState("");
+  const [tag, setTag] = useState("");
+  const [openAmount, setOpenAmount] = useState(false);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -94,21 +158,28 @@ export function SellWizard() {
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
   }
 
+  const isPayment = kind === "payment";
+  const tagCheck = useTagCheck(tag, isPayment);
+  const tagReady = tagCheck.state === "empty" || tagCheck.state === "free";
+
   const contentReady =
     (kind === "file" && !!file) ||
     (kind === "text" && text.trim().length > 0) ||
     ((kind === "url" || kind === "page") &&
-      /^https?:\/\/\S+$/i.test(url.trim()));
+      /^https?:\/\/\S+$/i.test(url.trim())) ||
+    (isPayment && title.trim().length > 0 && tagReady);
 
   const priceReady = isValidPrice(price.trim());
   const share = sellerShare(price.trim(), PLATFORM_FEE_PERCENT);
+  const kes = priceReady ? approxKes(price.trim(), asset, prices.data) : null;
 
   async function submit() {
     setFormError(null);
     const common = {
       price: price.trim(),
       asset,
-      accessSeconds,
+      // A payment link's receipt stays open as long as the service allows.
+      ...(isPayment ? {} : { accessSeconds }),
       ...(title.trim() ? { title: title.trim() } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
     };
@@ -116,8 +187,20 @@ export function SellWizard() {
       kind === "file"
         ? { ...common, kind, file: file! }
         : kind === "text"
-          ? { ...common, kind, text }
-          : { ...common, kind, url: url.trim() };
+          ? {
+              ...common,
+              kind,
+              text,
+              ...(preview.trim() ? { preview: preview.trim() } : {}),
+            }
+          : kind === "payment"
+            ? {
+                ...common,
+                kind,
+                ...(openAmount ? { openAmount: true } : {}),
+                ...(tagCheck.state === "free" ? { tag: tagCheck.tag } : {}),
+              }
+            : { ...common, kind, url: url.trim() };
     try {
       const link = await create.mutateAsync(payload);
       setCreated(link);
@@ -135,6 +218,9 @@ export function SellWizard() {
     setStep(0);
     setFile(null);
     setText("");
+    setPreview("");
+    setTag("");
+    setOpenAmount(false);
     setUrl("");
     setTitle("");
     setDescription("");
@@ -147,7 +233,11 @@ export function SellWizard() {
     step === 0
       ? contentReady
         ? null
-        : COPY.missing[kind]
+        : isPayment && title.trim() && !tagReady
+          ? tagCheck.state === "checking"
+            ? COPY.tagChecking
+            : COPY.tagHint
+          : COPY.missing[kind]
       : priceReady
         ? null
         : price === ""
@@ -264,6 +354,24 @@ export function SellWizard() {
 
             {kind === "text" && (
               <div>
+                <label htmlFor="sell-preview" className={label}>
+                  {COPY.previewLabel}
+                </label>
+                <textarea
+                  id="sell-preview"
+                  value={preview}
+                  onChange={(e) => setPreview(e.target.value.slice(0, 5_000))}
+                  rows={3}
+                  placeholder={COPY.previewPlaceholder}
+                  aria-describedby="sell-preview-hint"
+                  className={cn(input, "resize-y")}
+                />
+                <p
+                  id="sell-preview-hint"
+                  className="mt-1.5 mb-4 text-sm text-muted-foreground"
+                >
+                  {COPY.previewHint}
+                </p>
                 <label htmlFor="sell-text" className={label}>
                   {COPY.textLabel}
                 </label>
@@ -302,14 +410,18 @@ export function SellWizard() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="sell-title" className={label}>
-                  {COPY.titleLabel}
+                  {isPayment ? COPY.paymentForLabel : COPY.titleLabel}
                 </label>
                 <input
                   id="sell-title"
                   value={title}
                   maxLength={120}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder={COPY.titlePlaceholder}
+                  placeholder={
+                    isPayment
+                      ? COPY.paymentForPlaceholder
+                      : COPY.titlePlaceholder
+                  }
                   className={input}
                 />
               </div>
@@ -327,15 +439,72 @@ export function SellWizard() {
                 />
               </div>
             </div>
+
+            {isPayment && (
+              <div>
+                <label htmlFor="sell-tag" className={label}>
+                  {COPY.tagLabel}
+                </label>
+                <input
+                  id="sell-tag"
+                  value={tag}
+                  maxLength={31}
+                  onChange={(e) => setTag(e.target.value.replace(/\s/g, ""))}
+                  placeholder={COPY.tagPlaceholder}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-describedby="sell-tag-status"
+                  aria-invalid={tagCheck.state === "taken"}
+                  className={cn(input, "max-w-sm font-mono text-sm")}
+                />
+                <p
+                  id="sell-tag-status"
+                  aria-live="polite"
+                  className={cn(
+                    "mt-1.5 text-sm",
+                    tagCheck.state === "taken"
+                      ? "text-destructive"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {tagCheck.state === "empty" && COPY.tagHint}
+                  {tagCheck.state === "checking" && COPY.tagChecking}
+                  {tagCheck.state === "free" &&
+                    COPY.tagFree(tagUrl(tagCheck.tag))}
+                  {tagCheck.state === "taken" && tagCheck.reason}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         {step === 1 && (
           <div className="space-y-6">
-            <h2 className="font-display text-2xl">{COPY.priceTitle}</h2>
+            <h2 className="font-display text-2xl">
+              {isPayment ? COPY.priceTitlePayment : COPY.priceTitle}
+            </h2>
+            {isPayment && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-border p-4 hover:border-foreground">
+                <input
+                  type="checkbox"
+                  checked={openAmount}
+                  onChange={(e) => setOpenAmount(e.target.checked)}
+                  className="mt-1 size-4 accent-primary"
+                />
+                <span>
+                  <span className="block font-bold">
+                    {COPY.openAmountLabel}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">
+                    {COPY.openAmountHint}
+                  </span>
+                </span>
+              </label>
+            )}
             <div>
               <label htmlFor="sell-price" className={label}>
-                {COPY.priceLabel}
+                {isPayment && openAmount ? COPY.minPriceLabel : COPY.priceLabel}
               </label>
               <input
                 id="sell-price"
@@ -351,6 +520,11 @@ export function SellWizard() {
               {price !== "" && !priceReady && (
                 <p className="mt-1.5 text-sm text-destructive">
                   {COPY.priceInvalid}
+                </p>
+              )}
+              {kes && (
+                <p className="tabular mt-1.5 text-sm text-muted-foreground">
+                  {COPY.approxKes(kes)}
                 </p>
               )}
             </div>
@@ -378,7 +552,7 @@ export function SellWizard() {
               {asset === "USDC" && <UsdcSetup compact />}
             </fieldset>
 
-            <fieldset>
+            <fieldset hidden={isPayment}>
               <legend className={label}>{COPY.accessLabel}</legend>
               <div className="flex flex-wrap gap-2" role="radiogroup">
                 {ACCESS_PRESETS.map((p) => (
@@ -405,6 +579,7 @@ export function SellWizard() {
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">{COPY.buyerPays}</dt>
                   <dd>
+                    {isPayment && openAmount ? `${COPY.from} ` : ""}
                     {price} {asset}
                   </dd>
                 </div>
@@ -454,7 +629,7 @@ export function SellWizard() {
                   aria-describedby={blocker ? "sell-blocker" : undefined}
                   onClick={() => setStep(1)}
                 >
-                  {COPY.next}
+                  {isPayment ? COPY.nextPayment : COPY.next}
                 </button>
               ) : (
                 <button

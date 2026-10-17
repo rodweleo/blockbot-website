@@ -9,6 +9,7 @@ export interface NavLink {
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/#how-it-works", label: "How it works" },
+  { href: "/pay", label: "Pay a paytag" },
   { href: "/developers", label: "Developers" },
 ];
 
@@ -39,6 +40,7 @@ export const FOOTER_GROUPS: { title: string; links: NavLink[] }[] = [
     title: "Paylight",
     links: [
       { href: "/app/new", label: "Start selling" },
+      { href: "/pay", label: "Pay a paytag" },
       { href: "/app/shop", label: "My shop" },
       { href: "/app", label: "Dashboard" },
       { href: "/#how-it-works", label: "How it works" },
