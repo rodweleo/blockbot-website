@@ -12,6 +12,8 @@ describe("app navigation", () => {
     expect(APP_NAV.map((l) => [l.href, l.label])).toEqual([
       ["/app", "Overview"],
       ["/app/links", "My links"],
+      ["/app/products", "Products"],
+      ["/app/orders", "Orders"],
       ["/app/sales", "Sales"],
       ["/app/withdrawals", "Withdrawals"],
       ["/app/shop", "My shop"],

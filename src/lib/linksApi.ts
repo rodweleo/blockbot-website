@@ -124,12 +124,83 @@ export type CreateLinkInput = {
   | { kind: "payment"; openAmount?: boolean; tag?: string }
 );
 
+/** A shop AI agents can search and buy from. */
+export interface SellerStore {
+  slug: string;
+  name: string;
+  description: string | null;
+  url: string;
+  webhookUrl: string | null;
+  createdAt: string;
+}
+
+export type ProductCurrency = "USDC" | "KES" | "XLM";
+
+export interface SellerProduct {
+  sku: string;
+  title: string;
+  description: string;
+  category: string;
+  tags: string;
+  url: string | null;
+  image: string | null;
+  price: string;
+  currency: ProductCurrency;
+  /** What buyers receive; null until something is added. */
+  delivery: "code" | "text" | "file" | null;
+  deliverText?: string | null;
+  fileName?: string | null;
+  fileSize?: number | null;
+  stock: number | null;
+  /** Left to sell now; null = no limit. */
+  available: number | null;
+  active: boolean;
+  problem: "hidden" | "nothing_to_deliver" | "sold_out" | null;
+  updatedAt: string;
+}
+
+/** Fields left out stay as they are. */
+export interface ProductInput {
+  sku: string;
+  title?: string;
+  description?: string;
+  category?: string;
+  price?: string;
+  currency?: ProductCurrency;
+  stock?: number | null;
+  active?: boolean;
+  codes?: string[];
+  deliver_text?: string;
+}
+
+export interface ImportResult {
+  created: number;
+  updated: number;
+  errors: { row: number; sku?: string; error: string }[];
+}
+
+export interface StoreOrder {
+  id: string;
+  status: "held" | "paid" | "fulfilled" | "needs_attention";
+  sku: string;
+  title: string;
+  quantity: number;
+  unitPrice: { amount: string; currency: ProductCurrency };
+  total: { amount: string; asset: Asset };
+  createdAt: string;
+  paidAt: string | null;
+  payer: string | null;
+  txHash: string | null;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
     /** Machine-readable reason, e.g. "needs_trustline". */
     public code?: string,
+    /** The whole answer, e.g. the rows an import refused. */
+    public body?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
@@ -191,12 +262,62 @@ export function createLinksApi(
         error || `Request failed (${res.status})`,
         res.status,
         code,
+        data,
       );
     }
     return data as T;
   }
 
+  /** An import where every row was refused is still an answer to show. */
+  const importAnswer = (e: unknown): ImportResult => {
+    const body = e instanceof ApiError ? (e.body as ImportResult) : undefined;
+    if (body?.errors?.length) {
+      return { created: 0, updated: 0, errors: body.errors };
+    }
+    throw e;
+  };
+
   return {
+    getStore: () =>
+      call<{ store: SellerStore | null }>("/api/store").then((r) => r.store),
+    saveStore: (input: { slug?: string; name?: string; description?: string }) =>
+      call<{ store: SellerStore }>("/api/store", {
+        method: "PUT",
+        json: input,
+      }).then((r) => r.store),
+    listProducts: (offset = 0) =>
+      call<{ total: number; products: SellerProduct[] }>(
+        `/api/products?limit=50&offset=${offset}`,
+      ),
+    /** Adds or changes one product (matched by its code). */
+    async saveProduct(input: ProductInput): Promise<void> {
+      const r = await call<ImportResult>("/api/products", {
+        method: "PUT",
+        json: { products: [input] },
+      }).catch(importAnswer);
+      if (r.errors.length) throw new ApiError(r.errors[0].error, 400);
+    },
+    importProducts(file: File): Promise<ImportResult> {
+      const form = new FormData();
+      form.set("file", file, file.name);
+      return call<ImportResult>("/api/products/import", { form }).catch(
+        importAnswer,
+      );
+    },
+    setProductFile(sku: string, file: File) {
+      const form = new FormData();
+      form.set("file", file, file.name);
+      return call<{ product: SellerProduct }>(
+        `/api/products/${encodeURIComponent(sku)}/file`,
+        { form },
+      ).then((r) => r.product);
+    },
+    deleteProduct: (sku: string) =>
+      call<void>(`/api/products/${encodeURIComponent(sku)}`, {
+        method: "DELETE",
+      }),
+    listOrders: () =>
+      call<{ total: number; orders: StoreOrder[] }>("/api/orders?limit=100"),
     challenge: (address: string) =>
       call<{ message: string; expiresAt: number }>("/api/auth/challenge", {
         json: { address },

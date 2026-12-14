@@ -17,6 +17,8 @@ export const NAV_LINKS: NavLink[] = [
 export const APP_NAV: NavLink[] = [
   { href: "/app", label: "Overview" },
   { href: "/app/links", label: "My links" },
+  { href: "/app/products", label: "Products" },
+  { href: "/app/orders", label: "Orders" },
   { href: "/app/sales", label: "Sales" },
   { href: "/app/withdrawals", label: "Withdrawals" },
   { href: "/app/shop", label: "My shop" },

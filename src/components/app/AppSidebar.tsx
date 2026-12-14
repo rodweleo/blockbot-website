@@ -16,8 +16,10 @@ import {
   Link2,
   LogIn,
   LogOut,
+  Package,
   Plus,
   Receipt,
+  ShoppingBag,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -52,6 +54,8 @@ const SHOP = SELLER_COPY.shop;
 const ICONS: Record<string, LucideIcon> = {
   "/app": LayoutDashboard,
   "/app/links": Link2,
+  "/app/products": Package,
+  "/app/orders": ShoppingBag,
   "/app/sales": Receipt,
   "/app/withdrawals": ArrowDownToLine,
   "/app/shop": Store,
