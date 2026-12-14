@@ -45,7 +45,8 @@ export interface SellerPayment {
 
 export interface SellerMe {
   address: string;
-  splitContract: string;
+  /** Where sales are held; null until the seller's first link. */
+  splitContract: string | null;
   network: string;
   /** Shown to buyers as "Sold by …"; null when not set. */
   displayName: string | null;
@@ -99,7 +100,8 @@ export interface ApiKeyInfo {
 }
 
 export interface Earnings {
-  splitContract: string;
+  /** null until the seller's first link. */
+  splitContract: string | null;
   available: Record<Asset, string> | null;
   /** Can the wallet receive each asset? null: couldn't check right now. */
   canReceive?: Record<Asset, boolean | null>;
