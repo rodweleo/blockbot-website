@@ -1,30 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SellerStore } from "@/lib/linksApi";
 import { APP_NETWORK } from "@/lib/stellarWallet";
 import { storeSnippet } from "@/lib/store";
 import { STORE_COPY } from "@/content/store";
-import { card, smallButton } from "./styles";
+import { CodeBlock } from "./CodeBlock";
+import { card, errorText, smallButton } from "./styles";
+import { useStoreChange } from "./useStore";
 
 const COPY = STORE_COPY.website;
 
-/** The store's address, and the link a seller pastes into their own site. */
+/** How agents find the store: its address, website code and listing switch. */
 export function WebsitePanel({ store }: { store: SellerStore }) {
-  const [copied, setCopied] = useState(false);
-  const snippet = storeSnippet(store);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // clipboard blocked: the snippet is selectable
-    }
-  }
+  const list = useStoreChange((api, listed: boolean) =>
+    api.saveStore({ listed }),
+  );
+  const listed = list.isPending ? list.variables : store.listed;
 
   return (
     <section
@@ -39,22 +32,7 @@ export function WebsitePanel({ store }: { store: SellerStore }) {
         <p className="mt-1 font-mono text-sm break-all">{store.url}</p>
       </div>
       <p className="text-sm text-muted-foreground">{COPY.body}</p>
-      <pre
-        tabIndex={0}
-        aria-label={COPY.title}
-        className="rounded-[10px] bg-sun-wash p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap"
-      >
-        {snippet}
-      </pre>
-      <div className="flex flex-wrap items-center gap-2">
-        <button className={smallButton} onClick={() => void copy()}>
-          {copied ? (
-            <Check className="size-3.5" />
-          ) : (
-            <Copy className="size-3.5" />
-          )}
-          {copied ? COPY.copied : COPY.copy}
-        </button>
+      <CodeBlock label={COPY.title} code={storeSnippet(store)}>
         <a
           href={store.url}
           target="_blank"
@@ -63,11 +41,55 @@ export function WebsitePanel({ store }: { store: SellerStore }) {
         >
           <ExternalLink className="size-3.5" /> {COPY.open}
         </a>
-      </div>
+      </CodeBlock>
       <p className="text-sm text-muted-foreground">
         {COPY.note}
         {APP_NETWORK === "testnet" && <> {STORE_COPY.testMode}</>}
       </p>
+
+      <div className="border-t border-border pt-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 shrink-0 accent-primary"
+            checked={listed}
+            disabled={list.isPending}
+            aria-describedby="listed-hint"
+            onChange={(e) => list.mutate(e.target.checked)}
+          />
+          <span className="font-semibold">{COPY.listed}</span>
+        </label>
+        <p
+          id="listed-hint"
+          className="mt-1 pl-7 text-sm text-muted-foreground"
+        >
+          {COPY.listedHint}
+        </p>
+        {list.isError && (
+          <p role="alert" className="mt-2 pl-7 text-sm text-destructive">
+            {errorText(list.error)}
+          </p>
+        )}
+      </div>
+
+      <details className="border-t border-border pt-4">
+        <summary className="cursor-pointer font-semibold">
+          {COPY.connect}
+        </summary>
+        <p className="mt-2 text-sm text-muted-foreground">{COPY.connectHint}</p>
+        <dl className="mt-3 space-y-3 text-sm">
+          <div>
+            <dt className="font-semibold">{COPY.mcp}</dt>
+            <dd className="mt-1 font-mono break-all">{store.url}/mcp</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">{COPY.a2a}</dt>
+            <dd className="mt-1 font-mono break-all">
+              {store.url}/.well-known/agent-card.json
+            </dd>
+          </div>
+        </dl>
+      </details>
     </section>
   );
 }

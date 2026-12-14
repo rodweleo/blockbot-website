@@ -33,6 +33,53 @@ export function storeSnippet(store: { name: string; url: string }): string {
   ].join("\n");
 }
 
+/**
+ * Website code for one product: details for search engines and agents, and a
+ * visible link. The price is a copy, so it must be pasted again if it changes.
+ */
+export function productSnippet(
+  store: { name: string; url: string },
+  p: {
+    sku: string;
+    title: string;
+    description: string;
+    image: string | null;
+    price: string;
+    currency: string;
+    available: number | null;
+  },
+): string {
+  const url = `${store.url}/products/${encodeURIComponent(p.sku)}`;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.title,
+    sku: p.sku,
+    url,
+    ...(p.description ? { description: p.description } : {}),
+    ...(p.image ? { image: p.image } : {}),
+    offers: {
+      "@type": "Offer",
+      url,
+      price: p.price,
+      priceCurrency: p.currency,
+      availability: `https://schema.org/${p.available === 0 ? "SoldOut" : "InStock"}`,
+      seller: { "@type": "Organization", name: store.name },
+    },
+  };
+  // "<" is escaped so no title can close the script tag.
+  const json = JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+  return [
+    '<script type="application/ld+json">',
+    json,
+    "</script>",
+    "<p>",
+    `  Buying with an AI agent? Get ${escapeHtml(p.title)} here:`,
+    `  <a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`,
+    "</p>",
+  ].join("\n");
+}
+
 /** One code per line, without blanks or repeats. */
 export function splitCodes(text: string): string[] {
   return [

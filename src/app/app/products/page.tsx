@@ -85,7 +85,7 @@ export default function ProductsPage() {
             <ProductForm key={open.p.sku} product={open.p} onDone={close} />
           )}
           {open?.panel === "import" && <ProductImport onClose={close} />}
-          <ProductsList onEdit={(p) => setOpen({ panel: "edit", p })} />
+          <ProductsList store={store.data} onEdit={(p) => setOpen({ panel: "edit", p })} />
         </div>
         <aside className="min-w-0">
           <WebsitePanel store={store.data} />

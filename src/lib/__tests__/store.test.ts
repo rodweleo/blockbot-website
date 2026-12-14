@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EXAMPLE_CSV, STORE_COPY } from "@/content/store";
 import { APP_NAV } from "@/components/navigation/links";
 import { ApiError, createLinksApi } from "@/lib/linksApi";
-import { slugify, splitCodes, storeSnippet } from "@/lib/store";
+import { productSnippet, slugify, splitCodes, storeSnippet } from "@/lib/store";
 import { expectPlainCopy } from "./copyRules.test";
 
 const answer = (status: number, body: unknown) =>
@@ -26,6 +26,29 @@ describe("store helpers", () => {
     expect(html).toContain('<a href="https://pay.test/s/amina">');
     expect(html).not.toContain("<b>");
     expect(html).not.toContain("<script");
+  });
+
+  it("gives product markup that a title can't break out of", () => {
+    const html = productSnippet(
+      { name: "Amina", url: "https://pay.test/s/amina" },
+      {
+        sku: "a.1",
+        title: "</script><b>Cards</b>",
+        description: "",
+        image: null,
+        price: "250",
+        currency: "KES",
+        available: null,
+      },
+    );
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(html).not.toContain("<b>");
+    const json = /ld\+json">([\s\S]*?)<\/script>/.exec(html)![1];
+    expect(JSON.parse(json)).toMatchObject({
+      name: "</script><b>Cards</b>",
+      url: "https://pay.test/s/amina/products/a.1",
+      offers: { price: "250", priceCurrency: "KES" },
+    });
   });
 
   it("links to products and orders from the seller app", () => {

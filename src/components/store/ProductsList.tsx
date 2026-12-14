@@ -1,19 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Loader2, Package, Ticket, Trash2, Type } from "lucide-react";
+import { Code, FileText, Loader2, Package, Ticket, Trash2, Type } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { SellerProduct } from "@/lib/linksApi";
+import type { SellerProduct, SellerStore } from "@/lib/linksApi";
+import { productSnippet } from "@/lib/store";
 import { STORE_COPY } from "@/content/store";
 import { useProducts, useStoreChange } from "./useStore";
+import { CodeBlock } from "./CodeBlock";
 import { card, errorText, smallButton } from "./styles";
 
 const COPY = STORE_COPY.products;
 const ICON = { file: FileText, text: Type, code: Ticket } as const;
 
 export function ProductsList({
+  store,
   onEdit,
 }: {
+  store: SellerStore;
   onEdit: (p: SellerProduct) => void;
 }) {
   const [pages, setPages] = useState(1);
@@ -49,7 +53,7 @@ export function ProductsList({
       <p className="text-sm text-muted-foreground">{COPY.total(total)}</p>
       <ul className={cn(card, "divide-y divide-border")}>
         {products.map((p) => (
-          <ProductRow key={p.sku} product={p} onEdit={() => onEdit(p)} />
+          <ProductRow key={p.sku} store={store} product={p} onEdit={() => onEdit(p)} />
         ))}
       </ul>
       {products.length < total && (
@@ -67,13 +71,16 @@ export function ProductsList({
 }
 
 function ProductRow({
+  store,
   product: p,
   onEdit,
 }: {
+  store: SellerStore;
   product: SellerProduct;
   onEdit: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [showCode, setShowCode] = useState(false);
   const remove = useStoreChange((api, sku: string) => api.deleteProduct(sku));
   const Icon = p.delivery ? ICON[p.delivery] : Package;
 
@@ -104,6 +111,17 @@ function ProductRow({
         </div>
         {!confirming && (
           <div className="flex items-center gap-2">
+            {p.problem !== "hidden" && p.problem !== "nothing_to_deliver" && (
+              <button
+                className={smallButton}
+                onClick={() => setShowCode((s) => !s)}
+                aria-expanded={showCode}
+                aria-label={`${COPY.website}: ${p.title}`}
+                title={COPY.website}
+              >
+                <Code className="size-3.5" />
+              </button>
+            )}
             <button
               className={smallButton}
               onClick={onEdit}
@@ -121,6 +139,15 @@ function ProductRow({
           </div>
         )}
       </div>
+      {showCode && !confirming && (
+        <div className="mt-3 space-y-3">
+          <p className="text-sm text-muted-foreground">{COPY.websiteHint}</p>
+          <CodeBlock
+            label={`${COPY.website}: ${p.title}`}
+            code={productSnippet(store, p)}
+          />
+        </div>
+      )}
       {confirming && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">

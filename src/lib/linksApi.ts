@@ -132,6 +132,8 @@ export interface SellerStore {
   url: string;
   webhookUrl: string | null;
   createdAt: string;
+  /** Found when agents search every Paylight store. */
+  listed: boolean;
 }
 
 export type ProductCurrency = "USDC" | "KES" | "XLM";
@@ -280,7 +282,12 @@ export function createLinksApi(
   return {
     getStore: () =>
       call<{ store: SellerStore | null }>("/api/store").then((r) => r.store),
-    saveStore: (input: { slug?: string; name?: string; description?: string }) =>
+    saveStore: (input: {
+      slug?: string;
+      name?: string;
+      description?: string;
+      listed?: boolean;
+    }) =>
       call<{ store: SellerStore }>("/api/store", {
         method: "PUT",
         json: input,
