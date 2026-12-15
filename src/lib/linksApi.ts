@@ -40,6 +40,7 @@ export interface SellerPayment {
   payer: string;
   amount: string;
   asset: Asset;
+  chain?: Chain;
   createdAt: string;
 }
 
@@ -86,7 +87,37 @@ export interface SellerWithdrawal {
   toSeller: string;
   /** blockbot's fee. */
   fee: string;
+  chain?: Chain;
   createdAt: string;
+}
+
+/** Where a payment or withdrawal happened. Missing means Stellar. */
+export type Chain = "stellar" | "arc";
+
+/** A payout wallet on Arc, with the USDC its payment contract holds. */
+export interface ArcWallet {
+  wallet: string;
+  split: string;
+  /** New sales go to the active one. */
+  active: boolean;
+  createdAt: string;
+  available: string;
+}
+
+export interface ArcAccount {
+  network: string;
+  name: string;
+  explorer: string;
+  wallets: ArcWallet[];
+}
+
+export interface ArcWithdrawal {
+  wallet: string;
+  split: string;
+  seller: string;
+  fee: string;
+  txHash: string;
+  explorerUrl: string;
 }
 
 /** A seller API key as listed (never the key itself). */
@@ -402,6 +433,22 @@ export function createLinksApi(
       call<{ seller: string; fee: string; txHash: string }>("/api/withdraw", {
         json: { asset },
       }),
+    /** Arc payouts; null when this Paylight doesn't take Arc payments. */
+    arc: () =>
+      call<ArcAccount>("/api/arc").catch((e) => {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }),
+    arcChallenge: (wallet: string) =>
+      call<{ wallet: string; message: string }>("/api/arc/challenge", {
+        json: { wallet },
+      }),
+    linkArcWallet: (wallet: string, signature: string) =>
+      call<ArcWallet>("/api/arc/wallet", { json: { wallet, signature } }),
+    arcWithdraw: () =>
+      call<{ results: ArcWithdrawal[] }>("/api/arc/withdraw", {
+        method: "POST",
+      }).then((r) => r.results),
   };
 }
 

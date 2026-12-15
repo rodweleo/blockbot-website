@@ -15,6 +15,7 @@ import {
   type WithdrawalResult,
 } from "@/lib/linksApi";
 import { APP_NETWORK } from "@/lib/stellarWallet";
+import { pickArcAddress, signWithArcWallet } from "@/lib/arc";
 import { addUsdcTrustline } from "@/lib/trustline";
 
 // React Query hooks for the seller pages. A 401 means the session ended:
@@ -164,6 +165,47 @@ export function useWithdrawOption() {
     },
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] }),
+  });
+}
+
+/** Arc payout wallets; null when this Paylight doesn't take Arc payments. */
+export function useArc() {
+  const { api, signedIn, address } = useWallet();
+  const q = useQuery({
+    queryKey: ["seller", address, "arc"],
+    queryFn: () => api.arc(),
+    enabled: signedIn,
+    refetchInterval: 30_000,
+  });
+  useSignOutOn401(q);
+  return q;
+}
+
+/** Picks a wallet in the browser, signs Paylight's message, links it. */
+export function useLinkArcWallet() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const wallet = await pickArcAddress();
+      const { message } = await api.arcChallenge(wallet);
+      const signature = await signWithArcWallet(wallet, message);
+      return api.linkArcWallet(wallet, signature);
+    },
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: ["seller", address, "arc"] }),
+  });
+}
+
+export function useArcWithdraw() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.arcWithdraw(),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["seller", address, "arc"] });
+      void qc.invalidateQueries({ queryKey: ["seller", address, "earnings"] });
+    },
   });
 }
 

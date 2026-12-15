@@ -250,6 +250,34 @@ export const SELLER_COPY = {
       "Your wallet will ask you to sign a short message. It proves the wallet is yours. It's free and doesn't move any money.",
     signInCta: "Sign in with my wallet",
   },
+  arc: {
+    title: "Getting paid on Arc",
+    lead: "AI agents can also pay you in USDC on Arc, Circle's network. Link a wallet there to accept it. Your Stellar sales don't change.",
+    needWallet:
+      "You need a wallet for Arc in this browser, like MetaMask or Rabby. Install one, then try again.",
+    link: "Link an Arc wallet",
+    linking: "Check your wallet. It asks you to sign a short message.",
+    signNote:
+      "Signing proves the wallet is yours. It's free and doesn't move any money.",
+    refused: "You didn't sign, so nothing changed.",
+    gettingNewSales: "Gets new sales",
+    olderWallet: "Earlier wallet",
+    readyToWithdraw: "Ready to withdraw",
+    withdraw: "Withdraw from Arc",
+    withdrawing: "Sending to your Arc wallet…",
+    nothingToWithdraw: "Nothing to withdraw on Arc yet",
+    withdrawNote:
+      "Each wallet gets 90% of what it holds and Paylight gets 10%. Network fees are on us.",
+    withdrawn: (amount: string) => `Sent ${amount} USDC to your Arc wallet.`,
+    viewTx: "View transaction",
+    viewWallet: "View on Arcscan",
+    change: "Use a different Arc wallet",
+    changeNote:
+      "New sales go to the new wallet. Money already in an earlier one stays there, and withdrawing still sends it to that wallet.",
+    unavailable:
+      "Couldn't read your Arc balance right now. Try again in a moment.",
+    onArc: "Arc",
+  },
   dashboard: {
     title: "Your sales",
     wallet: "Your wallet",

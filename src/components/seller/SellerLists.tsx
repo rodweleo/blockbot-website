@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { useWallet } from "@/contexts/WalletContext";
 import { ApiError, type SellerLink } from "@/lib/linksApi";
 import { explorerAccountUrl, explorerTxUrl } from "@/lib/stellarWallet";
+import { isArcTx, txUrl } from "@/lib/arc";
 import { formatWhen, linkTerms, shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { PageSnippet } from "@/components/sell/LinkReady";
@@ -124,15 +125,8 @@ export function SalesList({ limit }: { limit?: number }) {
             <span className="tabular font-bold text-ok">
               +{p.amount} {p.asset}
             </span>
-            <a
-              href={explorerTxUrl(p.txHash)}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="View payment on Stellar Expert"
-              className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <ExternalLink className="size-4" />
-            </a>
+            {p.chain === "arc" && <ArcTag />}
+            <TxLink hash={p.txHash} what="payment" />
           </div>
         </li>
       ))}
@@ -168,19 +162,37 @@ export function WithdrawalsList() {
             <span className="tabular font-bold">
               {w.toSeller} {w.asset}
             </span>
-            <a
-              href={explorerTxUrl(w.txHash)}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="View withdrawal on Stellar Expert"
-              className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <ExternalLink className="size-4" />
-            </a>
+            {w.chain === "arc" && <ArcTag />}
+            <TxLink hash={w.txHash} what="withdrawal" />
           </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+function ArcTag() {
+  return (
+    <span className="rounded-pill border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+      {SELLER_COPY.arc.onArc}
+    </span>
+  );
+}
+
+/** The transaction on Stellar Expert or Arcscan, whichever chain it was. */
+function TxLink({ hash, what }: { hash: string; what: string }) {
+  const href = txUrl(hash, (h) => explorerTxUrl(h));
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`View ${what} on ${isArcTx(hash) ? "Arcscan" : "Stellar Expert"}`}
+      className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      <ExternalLink className="size-4" />
+    </a>
   );
 }
 
