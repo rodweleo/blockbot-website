@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/Logo";
 import { ConnectButton } from "../auth/ConnectButton";
 import { useWallet } from "@/contexts/WalletContext";
-import { NAV_LINKS } from "./links";
+import { NAV_LINKS, WALLET_LINK } from "./links";
 
 const startSelling =
   "press inline-flex items-center justify-center rounded-pill bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary/90";
@@ -45,6 +45,17 @@ export function NavBar() {
         </ul>
 
         <div className="ml-auto hidden items-center gap-3 md:flex">
+          <Link
+            href={WALLET_LINK.href}
+            aria-current={pathname === WALLET_LINK.href ? "page" : undefined}
+            className={cn(
+              "inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground",
+              pathname === WALLET_LINK.href && "text-foreground",
+            )}
+          >
+            <Wallet className="h-4 w-4" aria-hidden />
+            {WALLET_LINK.label}
+          </Link>
           <ConnectButton />
           <Link href="/app/new" className={startSelling}>
             Start selling
@@ -75,6 +86,16 @@ export function NavBar() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href={WALLET_LINK.href}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-md px-2 py-2.5 font-semibold"
+              >
+                <Wallet className="h-4 w-4" aria-hidden />
+                {WALLET_LINK.label}
+              </Link>
+            </li>
             <li className="flex flex-col gap-2 pt-2">
               <ConnectButton />
               <Link

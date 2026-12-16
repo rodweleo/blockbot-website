@@ -3,6 +3,7 @@ import {
   ACCOUNT_LINKS,
   FOOTER_GROUPS,
   NAV_LINKS,
+  WALLET_LINK,
 } from "@/components/navigation/links";
 
 describe("navigation", () => {
@@ -34,6 +35,12 @@ describe("navigation", () => {
       "https://github.com/rodweleo/blockbot",
     ]);
     expect(FOOTER_GROUPS[1].links.at(-1)?.external).toBe(true);
+  });
+
+  it("links buyers to their wallet, apart from the seller links", () => {
+    expect(WALLET_LINK).toEqual({ href: "/wallet", label: "Wallet" });
+    expect(NAV_LINKS.map((l) => l.href)).not.toContain("/wallet");
+    expect(ACCOUNT_LINKS.map((l) => l.href)).not.toContain("/wallet");
   });
 
   it("gives the shop menu its own links", () => {

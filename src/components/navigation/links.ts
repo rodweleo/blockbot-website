@@ -13,6 +13,12 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/developers", label: "Developers" },
 ];
 
+/**
+ * The buyer's wallet (pay stores from an AI chat). Sits with the account
+ * buttons on the right, apart from the seller links.
+ */
+export const WALLET_LINK: NavLink = { href: "/wallet", label: "Wallet" };
+
 /** The seller app's sidebar. */
 export const APP_NAV: NavLink[] = [
   { href: "/app", label: "Overview" },

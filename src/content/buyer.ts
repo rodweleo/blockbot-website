@@ -214,6 +214,4 @@ export const BUYER_COPY = {
     window: "Circle's window couldn't open. Refresh the page and try again.",
     failed: "Circle couldn't finish this step. Try again.",
   },
-
-  nav: { wallet: "Wallet" },
 };
