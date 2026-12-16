@@ -6,7 +6,7 @@ import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBuyer } from "@/contexts/BuyerContext";
 import { ApiError, isWalletsOff, type Approval, type FinishResult } from "@/lib/buyerApi";
-import { approveAndPay, payErrorText, type PayStep } from "@/lib/approvalFlow";
+import { approveAndPay, failedText, payErrorText, type PayStep } from "@/lib/approvalFlow";
 import { runChallenge } from "@/lib/circleWallet";
 import { approvalView, formatUsdc, safeRedirect, timeLeft } from "@/lib/buyerFormat";
 import { BUYER_COPY } from "@/content/buyer";
@@ -91,7 +91,12 @@ function ApprovalBody({ id }: { id: string }) {
     setError(null);
     try {
       const r = await approveAndPay(id, { api, runChallenge, onStep: setBusy });
-      setResult(r);
+      if (r.status === "confirming") {
+        setError(COPY.stillConfirming);
+        void approval.refetch();
+      } else {
+        setResult(r);
+      }
     } catch (e) {
       onApiError(e);
       setError(payErrorText(e));
@@ -137,7 +142,7 @@ function ApprovalBody({ id }: { id: string }) {
     return (
       <Final
         title={COPY.failed.title}
-        body={result?.status === "failed" && result.reason ? result.reason : COPY.failed.body}
+        body={failedText(result?.status === "failed" ? result.reason : approvalData.reason)}
         approval={approvalData}
         tone="error"
       >

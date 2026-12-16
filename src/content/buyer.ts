@@ -154,6 +154,17 @@ export const BUYER_COPY = {
       title: "The payment didn't go through",
       body: "Ask your AI to try again, or check your balance on your wallet page.",
     },
+    /** The service's reason codes, in plain words. Unknown codes use failed.body. */
+    failedReasons: {
+      order_expired:
+        "The store's hold on this item ran out before the payment. Ask your AI to order it again.",
+      order_already_paid: "This order was already paid. Check your purchases on your wallet page.",
+      payment_expired: "The payment took too long and ran out. Ask your AI to try again.",
+      insufficient_funds:
+        "Your wallet doesn't have enough test USDC. Add some on your wallet page, then ask your AI to try again.",
+    },
+    stillConfirming:
+      "Your payment was sent and is still being confirmed. Check your purchases on your wallet page in a minute. You won't be charged twice.",
     signing: {
       title: "Payment in progress",
       body: "This payment was started already. If you closed Circle's window without paying, you can try again.",

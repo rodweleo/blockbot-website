@@ -72,11 +72,18 @@ export interface Approval {
   withinLimits: boolean;
   /** The connected app that asked, or null. */
   requestedBy: string | null;
+  /** When paid. */
+  paidTx?: string;
+  explorerUrl?: string;
+  /** When failed: a code such as "order_expired". */
+  reason?: string;
 }
 
 export type FinishResult =
   | { status: "paid"; paidTx: string; explorerUrl: string; orderId: string }
-  | { status: "failed"; reason: string };
+  | { status: "failed"; reason: string }
+  /** Sent but not confirmed yet: call finish again with the same signature. */
+  | { status: "confirming"; reason?: string };
 
 export interface Connection {
   clientId: string;

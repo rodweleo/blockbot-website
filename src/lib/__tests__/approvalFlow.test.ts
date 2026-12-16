@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { approveAndPay, createWallet, payErrorText } from "../approvalFlow";
+import { approveAndPay, createWallet, failedText, payErrorText } from "../approvalFlow";
 import { ApiError } from "../buyerApi";
 import { CircleWalletError, type ChallengeInput } from "../circleWallet";
 
@@ -156,5 +156,48 @@ describe("payErrorText", () => {
       "Locked",
     );
     expect(payErrorText("weird")).toBe("Something went wrong. Try again.");
+  });
+});
+
+describe("while the payment confirms", () => {
+  const challenge = { appId: "a", userToken: "u", encryptionKey: "k", challengeId: "c" };
+  const signed = async () => ({ type: "SIGN_TYPEDDATA", status: "COMPLETE", signature: "0xsig" });
+
+  it("asks again with the same signature until it's paid", async () => {
+    const paid = { status: "paid" as const, paidTx: "0x1", explorerUrl: "https://x", orderId: "o" };
+    const finishApproval = vi
+      .fn()
+      .mockResolvedValueOnce({ status: "confirming" })
+      .mockResolvedValueOnce({ status: "confirming" })
+      .mockResolvedValue(paid);
+    const sleep = vi.fn(async () => {});
+    const r = await approveAndPay("apv_1", {
+      api: { startApproval: vi.fn(async () => challenge), finishApproval },
+      runChallenge: signed,
+      sleep,
+    });
+    expect(r).toEqual(paid);
+    expect(finishApproval).toHaveBeenCalledTimes(3);
+    expect(finishApproval.mock.calls.every((c) => c[1] === "0xsig")).toBe(true);
+    expect(sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after a few tries and says it's still confirming", async () => {
+    const finishApproval = vi.fn(async () => ({ status: "confirming" as const }));
+    const r = await approveAndPay("apv_1", {
+      api: { startApproval: vi.fn(async () => challenge), finishApproval },
+      runChallenge: signed,
+      sleep: async () => {},
+    });
+    expect(r.status).toBe("confirming");
+    expect(finishApproval).toHaveBeenCalledTimes(6);
+  });
+});
+
+describe("failedText", () => {
+  it("says known reasons in plain words and never shows a code", () => {
+    expect(failedText("order_expired")).toMatch(/hold/);
+    expect(failedText("some_new_code")).not.toMatch(/_/);
+    expect(failedText(undefined)).not.toMatch(/_/);
   });
 });

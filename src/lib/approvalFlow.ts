@@ -17,11 +17,17 @@ export interface PayDeps {
   api: Pick<BuyerApi, "startApproval" | "finishApproval">;
   runChallenge: (input: ChallengeInput) => Promise<ChallengeOutcome>;
   onStep?: (step: PayStep) => void;
+  /** Waits between checks while the network confirms (tests pass a fake). */
+  sleep?: (ms: number) => Promise<void>;
 }
+
+/** How often, and how many times, to ask again while a payment confirms. */
+export const CONFIRM_WAIT_MS = 3000;
+export const CONFIRM_TRIES = 6;
 
 export async function approveAndPay(
   approvalId: string,
-  { api, runChallenge, onStep }: PayDeps,
+  { api, runChallenge, onStep, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }: PayDeps,
 ): Promise<FinishResult> {
   onStep?.("starting");
   const challenge = await api.startApproval(approvalId);
@@ -31,7 +37,20 @@ export async function approveAndPay(
     throw new CircleWalletError(BUYER_COPY.circle.failed, "failed");
   }
   onStep?.("finishing");
-  return api.finishApproval(approvalId, outcome.signature);
+  // "confirming": sent, not confirmed yet. Asking again with the same
+  // signature is safe; it never pays twice.
+  let r = await api.finishApproval(approvalId, outcome.signature);
+  for (let i = 1; r.status === "confirming" && i < CONFIRM_TRIES; i++) {
+    await sleep(CONFIRM_WAIT_MS);
+    r = await api.finishApproval(approvalId, outcome.signature);
+  }
+  return r;
+}
+
+/** Failure reasons come as codes; say them in plain words. */
+export function failedText(reason: string | undefined): string {
+  const known = BUYER_COPY.approve.failedReasons as Record<string, string>;
+  return (reason && known[reason]) || BUYER_COPY.approve.failed.body;
 }
 
 /** What to tell the person when a step fails. */
