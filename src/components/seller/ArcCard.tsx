@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/linksApi";
 import { ArcWalletError, arcAddressUrl, arcTxUrl } from "@/lib/arc";
 import { shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
+import { FreshSignInRefused } from "@/lib/freshSignIn";
 import { useArc, useArcWithdraw, useLinkArcWallet } from "./useSeller";
 
 const COPY = SELLER_COPY.arc;
@@ -19,6 +20,7 @@ function linkError(e: unknown): string {
     if (e.reason === "none") return COPY.needWallet;
     if (e.reason === "refused") return COPY.refused;
   }
+  if (e instanceof FreshSignInRefused) return COPY.signInAgainRefused;
   if (e instanceof ApiError || e instanceof Error) return e.message;
   return "Something went wrong.";
 }

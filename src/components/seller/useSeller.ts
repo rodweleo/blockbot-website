@@ -16,6 +16,7 @@ import {
 } from "@/lib/linksApi";
 import { APP_NETWORK } from "@/lib/stellarWallet";
 import { pickArcAddress, signWithArcWallet } from "@/lib/arc";
+import { withFreshSignIn } from "@/lib/freshSignIn";
 import { addUsdcTrustline } from "@/lib/trustline";
 
 // React Query hooks for the seller pages. A 401 means the session ended:
@@ -181,16 +182,25 @@ export function useArc() {
   return q;
 }
 
-/** Picks a wallet in the browser, signs Paylight's message, links it. */
+/**
+ * Picks a wallet in the browser, signs Paylight's message, links it. Linking
+ * needs a recent Stellar sign-in, so a stolen session can't redirect payouts.
+ */
 export function useLinkArcWallet() {
-  const { api, address } = useWallet();
+  const { api, address, signIn } = useWallet();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       const wallet = await pickArcAddress();
-      const { message } = await api.arcChallenge(wallet);
+      const { message } = await withFreshSignIn(
+        () => api.arcChallenge(wallet),
+        signIn,
+      );
       const signature = await signWithArcWallet(wallet, message);
-      return api.linkArcWallet(wallet, signature);
+      return withFreshSignIn(
+        () => api.linkArcWallet(wallet, signature),
+        signIn,
+      );
     },
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: ["seller", address, "arc"] }),

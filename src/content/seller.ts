@@ -256,10 +256,13 @@ export const SELLER_COPY = {
     needWallet:
       "You need a wallet for Arc in this browser, like MetaMask or Rabby. Install one, then try again.",
     link: "Link an Arc wallet",
-    linking: "Check your wallet. It asks you to sign a short message.",
+    linking:
+      "Check your wallets. Your Stellar wallet may ask you to sign in again, then your Arc wallet asks you to sign a short message.",
     signNote:
-      "Signing proves the wallet is yours. It's free and doesn't move any money.",
+      "Signing proves both wallets are yours. It's free and doesn't move any money. We ask again each time, so someone using your signed-in browser can't send your earnings elsewhere.",
     refused: "You didn't sign, so nothing changed.",
+    signInAgainRefused:
+      "Your Stellar wallet didn't sign, so your Arc wallet wasn't changed.",
     gettingNewSales: "Gets new sales",
     olderWallet: "Earlier wallet",
     readyToWithdraw: "Ready to withdraw",
