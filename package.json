@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@circle-fin/w3s-pw-web-sdk": "1.1.11",
     "@creit.tech/stellar-wallets-kit": "^2.7.1",
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^15.0.1",
