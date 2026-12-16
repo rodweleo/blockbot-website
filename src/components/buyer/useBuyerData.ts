@@ -110,7 +110,7 @@ export function useSetLimits() {
     mutationFn: (limits: { perPurchase: string; perDay: string }) =>
       api.setLimits(limits),
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: onApiError,
+    onError: (e: Error) => onApiError(e),
   });
 }
 
@@ -121,7 +121,7 @@ export function useDisconnect() {
   return useMutation({
     mutationFn: (clientId: string) => api.disconnect(clientId),
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: onApiError,
+    onError: (e: Error) => onApiError(e),
   });
 }
 
