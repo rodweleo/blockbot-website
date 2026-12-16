@@ -64,6 +64,8 @@ function ApprovalBody({ id }: { id: string }) {
 
   if (approval.isError) {
     const e = approval.error;
+    // Sign-in ended: the gate shows the email sign-in next.
+    if (e instanceof ApiError && e.status === 401) return null;
     if (isWalletsOff(e)) return <Notice title={BUYER_COPY.off} />;
     if (e instanceof ApiError && e.status === 404) {
       return (
