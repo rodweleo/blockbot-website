@@ -109,6 +109,9 @@ export const BUYER_COPY = {
 
   approve: {
     title: "Approve this purchase",
+    signInLead:
+      "Sign in with the email you used to connect your AI app. We'll email you a 6-digit code.",
+    tryAgain: "Try again",
     loading: "Loading the purchase…",
     askedBy: (name: string) => `${name} asked to buy this for you.`,
     askedByUnknown: "Your AI asked to buy this for you.",
@@ -176,6 +179,9 @@ export const BUYER_COPY = {
   },
 
   connect: {
+    pageTitle: "Connect an AI app",
+    signInLead:
+      "Sign in to Paylight first. We'll email you a 6-digit code. Use the same email each time.",
     title: (name: string) => `Connect ${name}`,
     body: (name: string) =>
       `Let ${name} find products and ask you to approve purchases. It can't spend without your approval.`,
