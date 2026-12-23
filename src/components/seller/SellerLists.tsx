@@ -25,7 +25,12 @@ import { formatWhen, linkTerms, shortAddress } from "@/lib/sellerFormat";
 import { SELLER_COPY } from "@/content/seller";
 import { PageSnippet } from "@/components/sell/LinkReady";
 import { PrintableQr } from "@/components/sell/PrintableQr";
-import { useDeleteLink, useEarnings, useSellerLinks } from "./useSeller";
+import {
+  useDeleteLink,
+  useEarnings,
+  useSellerLinks,
+  useSetSellToAgents,
+} from "./useSeller";
 
 // The seller app's lists: links, sales and withdrawals, plus the all-time card.
 
@@ -217,6 +222,79 @@ export function EarningsNote() {
   );
 }
 
+const SELLABLE: ReadonlySet<SellerLink["kind"]> = new Set(["text", "file"]);
+
+/** The "Sell to AI agents" switch: puts a text or file link in the store. */
+function SellToAgents({ link }: { link: SellerLink }) {
+  const wallet = useWallet();
+  const toggle = useSetSellToAgents();
+  const sellable = SELLABLE.has(link.kind);
+  const id = `sell-${link.id}`;
+
+  function flip() {
+    toggle.mutate(
+      { id: link.id, on: !link.sellToAgents },
+      {
+        onError: (e) => {
+          if (e instanceof ApiError && e.status === 401) wallet.signOut();
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <button
+        id={id}
+        role="switch"
+        aria-checked={link.sellToAgents}
+        disabled={!sellable || toggle.isPending}
+        onClick={flip}
+        className={cn(
+          "relative h-6 w-10 shrink-0 rounded-full border border-border transition-colors disabled:opacity-50",
+          link.sellToAgents ? "bg-primary" : "bg-muted",
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-0.5 left-0.5 size-4.5 rounded-full bg-card shadow transition-transform",
+            link.sellToAgents && "translate-x-4",
+          )}
+        />
+      </button>
+      <label htmlFor={id} className="font-semibold">
+        {COPY.sellToAgents}
+      </label>
+      {toggle.isPending && (
+        <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+      )}
+      {!sellable && (
+        <span className="text-muted-foreground">{COPY.sellToAgentsLater}</span>
+      )}
+      {link.sellToAgents && link.storeUrl && (
+        <span className="min-w-0 truncate text-muted-foreground">
+          {COPY.inStore}{" "}
+          <a
+            href={link.storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono underline"
+          >
+            {link.storeUrl.replace(/^https?:\/\//, "")}
+          </a>
+        </span>
+      )}
+      {toggle.isError &&
+        !(toggle.error instanceof ApiError && toggle.error.status === 401) && (
+          <p role="alert" className="basis-full text-destructive">
+            {errorMessage(toggle.error)}
+          </p>
+        )}
+    </div>
+  );
+}
+
 function LinkRow({ link }: { link: SellerLink }) {
   const wallet = useWallet();
   const del = useDeleteLink();
@@ -329,6 +407,7 @@ function LinkRow({ link }: { link: SellerLink }) {
           )}
         </div>
       </div>
+      <SellToAgents link={link} />
       {error && (
         <p role="alert" className="mt-2 text-sm text-destructive">
           {error}

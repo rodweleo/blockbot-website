@@ -130,6 +130,7 @@ export function SellWizard() {
   const [preview, setPreview] = useState("");
   const [tag, setTag] = useState("");
   const [openAmount, setOpenAmount] = useState(false);
+  const [sellToAgents, setSellToAgents] = useState(false);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -159,6 +160,7 @@ export function SellWizard() {
   }
 
   const isPayment = kind === "payment";
+  const sellable = kind === "text" || kind === "file";
   const tagCheck = useTagCheck(tag, isPayment);
   const tagReady = tagCheck.state === "empty" || tagCheck.state === "free";
 
@@ -182,6 +184,7 @@ export function SellWizard() {
       ...(isPayment ? {} : { accessSeconds }),
       ...(title.trim() ? { title: title.trim() } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
+      ...(sellable && sellToAgents ? { sellToAgents: true } : {}),
     };
     const payload: CreateLinkInput =
       kind === "file"
@@ -205,6 +208,8 @@ export function SellWizard() {
       const link = await create.mutateAsync(payload);
       setCreated(link);
       setStep(2);
+      // Created, but the store refused it (e.g. it's full).
+      if (link.warning) setFormError(link.warning);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         wallet.signOut();
@@ -221,6 +226,7 @@ export function SellWizard() {
     setPreview("");
     setTag("");
     setOpenAmount(false);
+    setSellToAgents(false);
     setUrl("");
     setTitle("");
     setDescription("");
@@ -573,6 +579,25 @@ export function SellWizard() {
                 ))}
               </div>
             </fieldset>
+
+            {sellable && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-border p-4 hover:border-foreground">
+                <input
+                  type="checkbox"
+                  checked={sellToAgents}
+                  onChange={(e) => setSellToAgents(e.target.checked)}
+                  className="mt-1 size-4 accent-primary"
+                />
+                <span>
+                  <span className="block font-bold">
+                    {COPY.sellToAgentsLabel}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">
+                    {COPY.sellToAgentsHint}
+                  </span>
+                </span>
+              </label>
+            )}
 
             {priceReady && (
               <dl className="tabular rounded-[10px] border border-border p-4">

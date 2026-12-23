@@ -19,6 +19,8 @@ export const STORE_COPY = {
     websiteHint:
       "Paste this on the product's page. It holds the price, so copy it again when the price changes. If that page already has product details for search engines, paste only the link.",
     removeConfirm: "Remove this product? Orders already made still go through.",
+    fromLink: "From your link",
+    changeLink: "Change it in My links",
     keep: "Keep",
     onSale: "On sale",
     problems: {

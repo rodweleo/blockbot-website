@@ -93,6 +93,39 @@ describe("createLinksApi", () => {
     expect(new Headers(init?.headers).get("Content-Type")).toBeNull();
   });
 
+  it("setSellToAgents sends PATCH /api/links/:id with {sellToAgents}", async () => {
+    const fetchImpl = fakeFetch(200, { link: { id: "a b", sellToAgents: true } });
+    const api = createLinksApi("https://api.test", () => "t", fetchImpl);
+    await expect(api.setSellToAgents("a b", true)).resolves.toMatchObject({
+      sellToAgents: true,
+    });
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe("https://api.test/api/links/a%20b");
+    expect(init?.method).toBe("PATCH");
+    expect(JSON.parse(String(init?.body))).toEqual({ sellToAgents: true });
+  });
+
+  it("createLink sends sellToAgents for text (json) and file (form)", async () => {
+    const fetchImpl = fakeFetch(201, { link: { id: "x" } });
+    const api = createLinksApi("https://api.test", () => "t", fetchImpl);
+    await api.createLink({
+      kind: "text",
+      text: "x",
+      price: "1",
+      sellToAgents: true,
+    });
+    await api.createLink({
+      kind: "file",
+      file: new File(["%PDF"], "r.pdf"),
+      price: "1",
+      sellToAgents: true,
+    });
+    const body = JSON.parse(String(fetchImpl.mock.calls[0][1]?.body));
+    expect(body.sellToAgents).toBe(true);
+    const form = fetchImpl.mock.calls[1][1]?.body as FormData;
+    expect(form.get("sellToAgents")).toBe("true");
+  });
+
   it("updates the display name with PATCH /api/me", async () => {
     const fetchImpl = fakeFetch(200, { displayName: "Amina" });
     const api = createLinksApi("https://api.test", () => "t", fetchImpl);

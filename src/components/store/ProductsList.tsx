@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Code, FileText, Loader2, Package, Ticket, Trash2, Type } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SellerProduct, SellerStore } from "@/lib/linksApi";
@@ -89,7 +90,14 @@ function ProductRow({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1 basis-48">
-          <div className="truncate font-semibold">{p.title}</div>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate font-semibold">{p.title}</span>
+            {p.linkId && (
+              <span className="shrink-0 rounded-pill border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                {COPY.fromLink}
+              </span>
+            )}
+          </div>
           <div className="text-sm text-muted-foreground">
             <span className="tabular">
               {p.price} {p.currency}
@@ -122,20 +130,28 @@ function ProductRow({
                 <Code className="size-3.5" />
               </button>
             )}
-            <button
-              className={smallButton}
-              onClick={onEdit}
-              aria-label={`${COPY.edit} ${p.title}`}
-            >
-              {COPY.edit}
-            </button>
-            <button
-              className={smallButton}
-              onClick={() => setConfirming(true)}
-              aria-label={`${COPY.remove} ${p.title}`}
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            {p.linkId ? (
+              <Link href="/app/links" className={smallButton}>
+                {COPY.changeLink}
+              </Link>
+            ) : (
+              <>
+                <button
+                  className={smallButton}
+                  onClick={onEdit}
+                  aria-label={`${COPY.edit} ${p.title}`}
+                >
+                  {COPY.edit}
+                </button>
+                <button
+                  className={smallButton}
+                  onClick={() => setConfirming(true)}
+                  aria-label={`${COPY.remove} ${p.title}`}
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

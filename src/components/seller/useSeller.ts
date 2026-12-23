@@ -87,6 +87,22 @@ export function useDeleteLink() {
   });
 }
 
+/** The first switch-on also creates the store, so refresh it with the products. */
+export function useSetSellToAgents() {
+  const { api, address } = useWallet();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) =>
+      api.setSellToAgents(id, on),
+    onSettled: () =>
+      Promise.all(
+        ["links", "store", "products"].map((k) =>
+          qc.invalidateQueries({ queryKey: ["seller", address, k] }),
+        ),
+      ),
+  });
+}
+
 export function useApiKeys() {
   const { api, signedIn, address } = useWallet();
   const q = useQuery({

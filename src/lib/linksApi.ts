@@ -31,6 +31,12 @@ export interface SellerLink {
   accessSeconds: number;
   createdAt: string;
   url: string;
+  /** Also sold as a product in the seller's store, for AI agents. */
+  sellToAgents: boolean;
+  /** The store address, when sellToAgents is on. */
+  storeUrl?: string;
+  /** Created, but couldn't be put in the store (why). */
+  warning?: string;
 }
 
 export interface SellerPayment {
@@ -147,6 +153,8 @@ export type CreateLinkInput = {
   title?: string;
   description?: string;
   accessSeconds?: number;
+  /** Text and file links only. */
+  sellToAgents?: boolean;
 } & (
   | { kind: "text"; text: string; preview?: string }
   | { kind: "url"; url: string }
@@ -190,6 +198,8 @@ export interface SellerProduct {
   active: boolean;
   problem: "hidden" | "nothing_to_deliver" | "sold_out" | null;
   updatedAt: string;
+  /** Set when the product comes from a link; change the link instead. */
+  linkId?: string;
 }
 
 /** Fields left out stay as they are. */
@@ -387,6 +397,7 @@ export function createLinksApi(
         ...(input.title ? { title: input.title } : {}),
         ...(input.description ? { description: input.description } : {}),
         ...(input.accessSeconds ? { accessSeconds: input.accessSeconds } : {}),
+        ...(input.sellToAgents ? { sellToAgents: true } : {}),
       };
       if (input.kind === "file") {
         const form = new FormData();
@@ -419,6 +430,12 @@ export function createLinksApi(
       call<{ available: boolean; tag?: string; reason?: string }>(
         `/api/tags/${encodeURIComponent(tag)}`,
       ),
+    /** Sell a text or file link to AI agents, as a product in the store. */
+    setSellToAgents: (id: string, on: boolean) =>
+      call<{ link: SellerLink }>(`/api/links/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        json: { sellToAgents: on },
+      }).then((r) => r.link),
     deleteLink: (id: string) =>
       call<void>(`/api/links/${encodeURIComponent(id)}`, { method: "DELETE" }),
     earnings: () => call<Earnings>("/api/earnings"),
