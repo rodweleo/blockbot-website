@@ -254,6 +254,11 @@ export const LINKS_API_URL = (
   process.env.NEXT_PUBLIC_LINKS_API_URL || "http://localhost:8080"
 ).replace(/\/+$/, "");
 
+/** POST /api/links sends the store warning beside the link, not in it. */
+type Created = { link: SellerLink; warning?: string };
+const withWarning = ({ link, warning }: Created): SellerLink =>
+  warning ? { ...link, warning } : link;
+
 export function createLinksApi(
   baseUrl: string,
   getToken: () => string | null,
@@ -403,9 +408,7 @@ export function createLinksApi(
         const form = new FormData();
         for (const [k, v] of Object.entries(common)) form.set(k, String(v));
         form.set("file", input.file, input.file.name);
-        return call<{ link: SellerLink }>("/api/links", { form }).then(
-          (r) => r.link,
-        );
+        return call<Created>("/api/links", { form }).then(withWarning);
       }
       const json =
         input.kind === "text"
@@ -421,9 +424,7 @@ export function createLinksApi(
                 ...(input.tag ? { tag: input.tag } : {}),
               }
             : { ...common, url: input.url };
-      return call<{ link: SellerLink }>("/api/links", { json }).then(
-        (r) => r.link,
-      );
+      return call<Created>("/api/links", { json }).then(withWarning);
     },
     /** Is a paytag free? */
     checkTag: (tag: string) =>

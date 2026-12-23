@@ -126,6 +126,30 @@ describe("createLinksApi", () => {
     expect(form.get("sellToAgents")).toBe("true");
   });
 
+  it("createLink keeps the store warning on the link it returns", async () => {
+    const fetchImpl = fakeFetch(201, {
+      link: { id: "x", sellToAgents: false },
+      warning: "A store can have 500 products",
+    });
+    const api = createLinksApi("https://api.test", () => "t", fetchImpl);
+    const expected = {
+      id: "x",
+      sellToAgents: false,
+      warning: "A store can have 500 products",
+    };
+    await expect(
+      api.createLink({ kind: "text", text: "x", price: "1", sellToAgents: true }),
+    ).resolves.toEqual(expected);
+    await expect(
+      api.createLink({
+        kind: "file",
+        file: new File(["%PDF"], "r.pdf"),
+        price: "1",
+        sellToAgents: true,
+      }),
+    ).resolves.toEqual(expected);
+  });
+
   it("updates the display name with PATCH /api/me", async () => {
     const fetchImpl = fakeFetch(200, { displayName: "Amina" });
     const api = createLinksApi("https://api.test", () => "t", fetchImpl);
