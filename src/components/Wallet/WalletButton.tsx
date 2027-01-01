@@ -23,11 +23,11 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
     return (
       <div className="inline-flex items-center gap-1">
         <Link
-          href="/dashboard"
+          href="/app"
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border-hairline border-primary/40 bg-primary/10 font-mono text-[11px] text-primary hover:bg-primary/15 transition-colors"
           title={address}
         >
-          <span className="relative h-1.5 w-1.5 rounded-full bg-primary pulse-dot" />
+          <span className="relative h-1.5 w-1.5 rounded-full bg-primary" />
           {truncateAddress(address)}
         </Link>
         {!compact && (

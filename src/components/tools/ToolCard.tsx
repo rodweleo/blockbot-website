@@ -30,7 +30,7 @@ export function ToolCard({ tool }: { tool: Tool }) {
               {tool.name}
             </h3>
             <div className="mt-1 inline-flex items-center gap-1.5">
-              <span className="relative h-1.5 w-1.5 rounded-full bg-primary pulse-dot" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-primary" />
               <span className="font-mono text-[10px] text-primary">live</span>
             </div>
           </div>

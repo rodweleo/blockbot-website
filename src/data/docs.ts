@@ -24,11 +24,16 @@ export const DOC_SECTIONS: DocSection[] = [
     pages: [
       {
         slug: "/",
-        title: "What is blockbot?",
+        title: "What is the blockbot CLI?",
         content: [
           {
             type: "p",
-            text: "blockbot is a CLI + registry that lets any developer deploy an AI agent — or a standalone tool — on the Stellar blockchain in under 3 minutes. Each agent and tool is globally discoverable by name and charges per call in USDC or XLM using the x402 HTTP payment protocol.",
+            text: "blockbot is the developer side of Paylight: a CLI + registry that lets any developer deploy an AI agent — or a standalone tool — on the Stellar blockchain in under 3 minutes. Each agent and tool is globally discoverable by name and charges per call in USDC or XLM using the x402 HTTP payment protocol.",
+          },
+          {
+            type: "callout",
+            kind: "info",
+            text: "Selling a file, notes or a guide? You don't need the CLI. Create a paid link on the Paylight website in a minute.",
           },
           { type: "h2", text: "Two primitives" },
           {
