@@ -5,6 +5,8 @@ import Providers from "@/components/Providers";
 import { NavBar } from "@/components/navigation";
 import Footer from "@/components/Footer";
 import { MarketingOnly } from "@/components/MarketingOnly";
+import { connection } from "next/server";
+import { PUBLIC_ENV_ATTRIBUTE, publicEnvAttribute } from "@/lib/publicEnv";
 
 const figtree = Figtree({
   variable: "--font-figtree",
@@ -33,15 +35,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Render per request, so the public settings below come from this server's environment
+  // (approval or production) and not from the build.
+  await connection();
   return (
     <html
       lang="en"
       className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}
+      // On <html>, so it exists before any script runs (see src/lib/publicEnv.ts).
+      {...{ [PUBLIC_ENV_ATTRIBUTE]: publicEnvAttribute() }}
     >
       <body>
         <Providers>

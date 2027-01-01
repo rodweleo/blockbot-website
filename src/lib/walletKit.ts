@@ -2,6 +2,7 @@
 // only downloads the wallet a seller picks.
 import type { WalletId } from "./walletList";
 import type { StellarNetwork } from "./stellarWallet";
+import { readPublicEnv } from "./publicEnv";
 
 /** The parts of the kit's ModuleInterface that Paylight uses. */
 export interface WalletModule {
@@ -24,7 +25,7 @@ export interface WalletModule {
 }
 
 export const WALLETCONNECT_PROJECT_ID =
-  process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim() || undefined;
+  readPublicEnv("NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID");
 
 const cache = new Map<WalletId, Promise<WalletModule>>();
 

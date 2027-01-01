@@ -1,0 +1,23 @@
+# Push to approval: build the image and deploy it to approval.
+# Push to production (merge approval into it): deploy the image that ran on approval, after approval in GitHub.
+name: Deploy
+on:
+  push:
+    branches: [approval, production]
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    uses: rodweleo/vps-app-kit/.github/workflows/deploy.yml@v1
+    with:
+      app: paylight
+      kit-ref: v1
+    # INFRA_TOKEN is an environment secret of approval and production, never a repository secret.
+    secrets: inherit

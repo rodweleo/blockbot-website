@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Locks deploy/<env>.secrets.env into deploy/<env>.sealed.yaml, which is safe to commit.
+# Only the cluster can open it, and only in that namespace, as the Secret <app>-env.
+#
+#   deploy/seal approval      deploy/seal production
+#
+# Needs kubeseal v0.41.2 (https://github.com/bitnami-labs/sealed-secrets/releases/tag/v0.41.2).
+# No access to the server is needed: it uses the public key in deploy/sealed-secrets.pem.
+# Written by vps-app-kit's scaffold.sh.
+set -euo pipefail
+DEPLOY="$(dirname "$0")"
+ENV_NAME="${1:-}"
+
+die() { echo "seal: $*" >&2; exit 1; }
+
+# --- copy of vps-app-kit lib/envfile.sh ---
+envfile_parse() {
+  local file="$1" line key value n=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    n=$((n + 1))
+    line="${line%$'\r'}"
+    [[ -z "${line//[[:space:]]/}" || "$line" =~ ^[[:space:]]*# ]] && continue
+    if [[ "$line" != *=* ]]; then
+      echo "$file:$n: expected KEY=value" >&2
+      return 1
+    fi
+    key="${line%%=*}"
+    value="${line#*=}"
+    if [[ ! "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+      echo "$file:$n: bad key '$key'" >&2
+      return 1
+    fi
+    if [[ "$value" == \"*\" && ${#value} -ge 2 ]]; then
+      value="${value:1:${#value}-2}"
+    fi
+    printf '%s\t%s\n' "$key" "$value"
+  done <"$file"
+}
+# --- end of copy ---
+
+[[ "$ENV_NAME" == approval || "$ENV_NAME" == production ]] || die "the environment must be approval or production (deploy/seal approval)"
+SECRETS="$DEPLOY/$ENV_NAME.secrets.env"
+OUT="$DEPLOY/$ENV_NAME.sealed.yaml"
+CERT="$DEPLOY/sealed-secrets.pem"
+[[ -f "$SECRETS" ]] || die "missing $SECRETS: put this environment's secrets there (it is gitignored)"
+[[ -f "$CERT" ]] || die "missing $CERT: run the kit's scaffold.sh again"
+command -v kubeseal >/dev/null ||
+  die "kubeseal not found. Install v0.41.2: https://github.com/bitnami-labs/sealed-secrets/releases/tag/v0.41.2"
+
+APP="$(awk -F': *' '$1 == "app" { gsub(/["'\'' ]/, "", $2); print $2; exit }' "$DEPLOY/values.yaml")"
+[[ -n "$APP" ]] || die "no app: in $DEPLOY/values.yaml"
+
+PAIRS="$(envfile_parse "$SECRETS")" || exit 1
+[[ -n "$PAIRS" ]] || die "nothing to seal in $SECRETS"
+# A blank value seals fine and deploys as an empty secret: refuse it.
+BLANK="$(awk -F'\t' '$2 == "" { printf "%s%s", sep, $1; sep = ", " }' <<<"$PAIRS")"
+[[ -z "$BLANK" ]] || die "no value for $BLANK in $SECRETS: fill them in, or delete the lines you don't use"
+
+# The plain Secret only ever exists in this pipe.
+TMP="$(mktemp "$DEPLOY/.$ENV_NAME.sealed.XXXXXX")"
+trap 'rm -f "$TMP"' EXIT
+{
+  printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: %s-env\n  namespace: %s\ntype: Opaque\ndata:\n' "$APP" "$ENV_NAME"
+  while IFS=$'\t' read -r key value; do
+    printf '  %s: %s\n' "$key" "$(printf '%s' "$value" | base64 | tr -d '\n')"
+  done <<<"$PAIRS"
+} | kubeseal --cert "$CERT" --scope strict -o yaml >"$TMP"
+mv "$TMP" "$OUT"
+trap - EXIT
+echo "sealed $(wc -l <<<"$PAIRS" | tr -d ' ') settings into $OUT (commit it; never commit $SECRETS)"

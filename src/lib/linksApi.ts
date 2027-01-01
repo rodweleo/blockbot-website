@@ -1,6 +1,8 @@
 // Client for the blockbot hosted link service (/api). See the service's
 // docs/HOSTED.md for the routes.
 
+import { readPublicEnv } from "./publicEnv";
+
 export type Asset = "XLM" | "USDC";
 /**
  * "page": a page on the seller's own website (website paywall).
@@ -251,7 +253,7 @@ export class ApiError extends Error {
 }
 
 export const LINKS_API_URL = (
-  process.env.NEXT_PUBLIC_LINKS_API_URL || "http://localhost:8080"
+  readPublicEnv("NEXT_PUBLIC_LINKS_API_URL") || "http://localhost:8080"
 ).replace(/\/+$/, "");
 
 /** POST /api/links sends the store warning beside the link, not in it. */

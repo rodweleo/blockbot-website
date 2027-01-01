@@ -1,5 +1,7 @@
 // Small, framework-free helpers around Stellar wallets.
 
+import { readPublicEnv } from "./publicEnv";
+
 export type StellarNetwork = "testnet" | "mainnet";
 
 export const NETWORK_PASSPHRASES: Record<StellarNetwork, string> = {
@@ -8,7 +10,7 @@ export const NETWORK_PASSPHRASES: Record<StellarNetwork, string> = {
 };
 
 export const APP_NETWORK: StellarNetwork =
-  process.env.NEXT_PUBLIC_STELLAR_NETWORK === "mainnet" ? "mainnet" : "testnet";
+  readPublicEnv("NEXT_PUBLIC_STELLAR_NETWORK") === "mainnet" ? "mainnet" : "testnet";
 
 export const FREIGHTER_INSTALL_URL = "https://www.freighter.app/";
 
